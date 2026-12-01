@@ -58,7 +58,20 @@ function overcast_add --description 'Uploads audio files to Overcast.'
                 -o "$tmp_dir/%(title)s.%(ext)s" \
                 -- $arg
             or begin
-                echo "overcast_add: yt-dlp failed for $arg" >&2
+                # Substack podcast pages embed the episode's MP3 as
+                # "podcast_url", so fall back to that when yt-dlp can't
+                # extract the page. yt-dlp's Substack extractor fails on
+                # current pages; drop this once it handles them again:
+                # https://github.com/yt-dlp/yt-dlp/issues/17905
+                echo "overcast_add: yt-dlp failed for $arg, looking for a podcast_url" >&2
+                set --local page (curl --fail --silent --show-error --location --compressed -- $arg | string collect)
+                set --local audio_url (string match --regex --groups-only '"podcast_url":("(?:[^"\\\\]|\\\\.)*")' -- $page | jq -r .)
+                set --local title (string match --regex --groups-only '"title":("(?:[^"\\\\]|\\\\.)*")' -- $page | jq -r . | string replace --all / -)
+                test -n "$audio_url" -a -n "$title"
+                and curl --fail --silent --show-error --location --output "$tmp_dir/$title.mp3" -- $audio_url
+            end
+            or begin
+                echo "overcast_add: couldn't download $arg" >&2
                 rm -rf $tmp_dir
                 set status_code 1
                 continue
