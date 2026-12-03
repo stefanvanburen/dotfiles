@@ -1,0 +1,104 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.14"
+# ///
+"""Move beets items matching a query to their template paths, keeping
+Music.app tracks and M3U playlists pointed at the moved files.
+
+Usage:
+    beet-relocate <beets query...>
+
+Example:
+    beet-relocate album_id:950
+"""
+
+import glob
+import os
+import subprocess
+import sys
+import unicodedata
+
+MUSIC = os.path.expanduser("~/Documents/music")
+FMT = "$id\t$path\t$music_pid\t$music_path"
+
+
+def items(query):
+    out = subprocess.run(
+        ["beet", "ls", "-f", FMT, *query], capture_output=True, text=True, check=True
+    ).stdout
+    return {
+        i: (p, pid, mp)
+        for i, p, pid, mp in (line.split("\t") for line in out.splitlines())
+    }
+
+
+def set_location(pid, path):
+    script = """on run argv
+  tell application "Music"
+    set t to (first track of library playlist 1 whose persistent ID is (item 1 of argv))
+    set location of t to (POSIX file (item 2 of argv))
+    return persistent ID of t
+  end tell
+end run"""
+    out = subprocess.run(
+        ["osascript", "-", pid, path],
+        input=script,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if out.returncode or out.stdout.strip() != pid:
+        sys.exit(f"relocating {pid} -> {path} failed: {out.stderr.strip()}")
+
+
+def nfc(s):
+    return unicodedata.normalize("NFC", s)
+
+
+def main():
+    query = sys.argv[1:]
+    if not query:
+        sys.exit(__doc__)
+    before = items(query)
+    stale = [i for i, (p, pid, mp) in before.items() if not pid or p != mp]
+    if stale:
+        sys.exit(
+            f"items without a current music_pid: {stale}; run beet-music-sync first"
+        )
+
+    subprocess.run(["beet", "move", *query], check=True)
+    after = items(query)
+
+    renames = {}
+    for i, (old, pid, _) in before.items():
+        new = after[i][0]
+        if new == old:
+            continue
+        if not os.path.exists(new):
+            sys.exit(f"moved file missing: {new}")
+        set_location(pid, new)
+        renames[nfc(old)] = new
+    print(f"relocated {len(renames)} Music.app track(s)")
+
+    for m3u in glob.glob(os.path.join(MUSIC, "Playlists", "*.m3u")):
+        with open(m3u, encoding="utf-8") as f:
+            lines = f.read().split("\n")
+        changed = 0
+        for n, line in enumerate(lines):
+            if (new := renames.get(nfc(line))) is not None:
+                lines[n] = new
+                changed += 1
+        if changed:
+            with open(m3u, "w", encoding="utf-8") as f:
+                f.write("\n".join(lines))
+            print(f"{os.path.basename(m3u)}: {changed} line(s)")
+
+    subprocess.run(["beet-music-sync", *query], check=True)
+    final = items(query)
+    moved_pid = [i for i in before if final[i][1] != before[i][1]]
+    if moved_pid:
+        sys.exit(f"Music.app IDs changed for items {moved_pid}")
+    print(f"ok: {len(final)} item(s), Music.app IDs unchanged")
+
+
+main()
