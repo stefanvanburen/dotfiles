@@ -27,6 +27,7 @@
 /.local/*
 !/.local/bin/
 /.local/bin/*
+!/.local/bin/beet-cog-sync
 !/.local/bin/beet-music-sync
 !/.local/bin/beet-lyrics
 !/.local/bin/beet-relocate

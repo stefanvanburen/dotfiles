@@ -1,0 +1,233 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.14"
+# dependencies = ["beets"]
+# ///
+"""Push beets ratings into Cog's local play-count database.
+
+Cog (org.cogx.cog) stores per-track ratings in its own CoreData SQLite store,
+matched by (artist, album, title) text — it never reads rating/favorite info
+from file tags, so this is the only way to get a beets rating into Cog.
+One-way (beets -> Cog); quits Cog first since writing to its DB live risks
+corrupting the CoreData file, and relaunches it afterward if it was running.
+Two beets tracks that collapse to the same (artist, album, title) key only
+get one Cog row — that's a real limit of Cog's matching, not a bug here.
+
+Usage:
+    beet-cog-sync [--rating N] [--dry-run] [beets query...]
+
+Examples:
+    beet-cog-sync                      # push favorited:1 as 5-star (default)
+    beet-cog-sync --rating 4 album:BRAT
+    beet-cog-sync --dry-run
+"""
+
+import os
+import re
+import shutil
+import sqlite3
+import subprocess
+import sys
+import time
+from datetime import datetime
+
+from beets import config
+from beets.library import Item, Library, parse_query_parts
+
+COG_DB = os.path.expanduser(
+    "~/Library/Containers/org.cogx.cog/Data/Library/Application Support/Cog/DataModel.sqlite"
+)
+BACKUP_DIR = os.path.expanduser("~/Library/Application Support/Cog-sync-backups")
+KEEP_BACKUPS = 10
+
+
+def norm(s):
+    s = (s or "").lower()
+    s = re.sub(r"[’']", "", s)
+    s = re.sub(r"[^\w\s]", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
+
+
+def cog_running():
+    r = subprocess.run(
+        [
+            "osascript",
+            "-e",
+            'tell application "System Events" to (name of processes) contains "Cog"',
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return r.stdout.strip() == "true"
+
+
+def quit_cog():
+    subprocess.run(
+        ["osascript", "-e", 'tell application "Cog" to quit'],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    for _ in range(20):
+        if not cog_running():
+            return
+        time.sleep(0.5)
+    sys.exit("error: Cog did not quit in time")
+
+
+def backup_db():
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    dest = os.path.join(BACKUP_DIR, f"DataModel_{datetime.now():%Y%m%d_%H%M%S}.sqlite")
+    shutil.copy2(COG_DB, dest)
+    # Prune old backups so this doesn't grow forever across repeated runs
+    backups = sorted(
+        f
+        for f in os.listdir(BACKUP_DIR)
+        if f.startswith("DataModel_") and f.endswith(".sqlite")
+    )
+    for old in backups[:-KEEP_BACKUPS]:
+        os.remove(os.path.join(BACKUP_DIR, old))
+    return dest
+
+
+def sync(items, rating, dry_run):
+    con = sqlite3.connect(COG_DB)
+    con.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+
+    cur = con.cursor()
+    # Z_ENT for the PlayCount entity — read from Z_PRIMARYKEY rather than
+    # hardcoding, since Core Data assigns entity numbers per-store and this
+    # script may run against a store built by a different Cog version.
+    row = cur.execute(
+        "SELECT Z_ENT FROM Z_PRIMARYKEY WHERE Z_NAME = 'PlayCount'"
+    ).fetchone()
+    if row is None:
+        sys.exit(
+            "error: no 'PlayCount' entity in Cog's database — schema may have changed"
+        )
+    playcount_entity = row[0]
+
+    cog_by_key = {}
+    for pk, artist, album, title in cur.execute(
+        "SELECT Z_PK, ZARTIST, ZALBUM, ZTITLE FROM ZPLAYCOUNT"
+    ):
+        cog_by_key.setdefault((norm(title), norm(artist), norm(album)), pk)
+
+    max_pk = cur.execute("SELECT MAX(Z_PK) FROM ZPLAYCOUNT").fetchone()[0] or 0
+    next_pk = max_pk + 1
+
+    updates, inserts, seen = [], [], set()
+    for item in items:
+        key = (norm(item.title), norm(item.artist), norm(item.album))
+        if key in seen:
+            # Two beets items collapse onto the same Cog row (Cog can't tell
+            # them apart either) — skip the dup rather than write it twice.
+            print(
+                f"  ! skipped (duplicate match): {item.artist} - {item.album} - {item.title}"
+            )
+            continue
+        seen.add(key)
+        path = os.fsdecode(item.path) if isinstance(item.path, bytes) else item.path
+        fname = os.path.basename(path)
+        pk = cog_by_key.get(key)
+        if pk is not None:
+            updates.append((rating, pk))
+        else:
+            inserts.append(
+                (
+                    next_pk,
+                    playcount_entity,
+                    1,
+                    0,
+                    rating,
+                    item.album,
+                    item.artist,
+                    fname,
+                    item.title,
+                )
+            )
+            next_pk += 1
+
+    print(
+        f"{len(updates)} existing row(s) to update, {len(inserts)} new row(s) to insert."
+    )
+    if dry_run:
+        print("[dry-run] no changes written.")
+        con.close()
+        return
+
+    cur.executemany("UPDATE ZPLAYCOUNT SET ZRATING = ? WHERE Z_PK = ?", updates)
+    cur.executemany(
+        "INSERT INTO ZPLAYCOUNT (Z_PK, Z_ENT, Z_OPT, ZCOUNT, ZRATING, ZALBUM, ZARTIST, ZFILENAME, ZTITLE) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        inserts,
+    )
+    cur.execute(
+        "UPDATE Z_PRIMARYKEY SET Z_MAX = ? WHERE Z_NAME = 'PlayCount'", (next_pk - 1,)
+    )
+    con.commit()
+
+    (ok,) = cur.execute("PRAGMA integrity_check;").fetchone()
+    con.close()
+    if ok != "ok":
+        sys.exit(f"error: Cog database integrity check failed after write: {ok}")
+    print(f"done. {len(updates)} updated, {len(inserts)} inserted.")
+
+
+def main():
+    args = sys.argv[1:]
+    dry_run = "--dry-run" in args
+    args = [a for a in args if a != "--dry-run"]
+
+    rating = 5.0
+    if "--rating" in args:
+        i = args.index("--rating")
+        if i + 1 >= len(args):
+            sys.exit("error: --rating needs a value")
+        try:
+            rating = float(args[i + 1])
+        except ValueError:
+            sys.exit(f"error: --rating value must be a number, got {args[i + 1]!r}")
+        del args[i : i + 2]
+
+    query_args = args or ["favorited:1"]
+
+    if not os.path.exists(COG_DB):
+        sys.exit(
+            f"error: no Cog database at {COG_DB} — has Cog been launched at least once?"
+        )
+
+    config.read()
+    lib = Library(config["library"].as_filename(), config["directory"].as_filename())
+    query, sort = parse_query_parts(query_args, Item)
+    items = list(lib.items(query, sort))
+    print(f"{len(items)} beets track(s) matched.")
+    if not items:
+        return
+
+    was_running = cog_running()
+    if was_running:
+        if dry_run:
+            print("Cog is running (would quit it for a real run).")
+        else:
+            print("Quitting Cog...")
+            quit_cog()
+
+    if not dry_run:
+        backup = backup_db()
+        print(f"backed up Cog database to {backup}")
+
+    try:
+        sync(items, rating, dry_run)
+    finally:
+        # Relaunch even if sync() failed partway — leaving the user without
+        # their player open on an error is worse than a redundant sync later.
+        if was_running and not dry_run:
+            subprocess.run(["open", "-a", "Cog"], check=False)
+            print("relaunched Cog.")
+
+
+if __name__ == "__main__":
+    main()
