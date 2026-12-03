@@ -10,12 +10,17 @@
 # release branch) is never PR-checked, and neither is any branch when the
 # base remote isn't on GitHub.
 #
-# If a landed branch is checked out in a linked worktree, remove the worktree
-# first (never with --force: a worktree with uncommitted changes is reported
-# and its branch kept).
+# A landed branch checked out in a Claude Code worktree (under
+# .claude/worktrees/ in the main worktree) has that worktree removed first,
+# never with --force: one with changes or untracked files is reported and its
+# branch kept, and git-trim exits 1. A branch checked out in any other
+# worktree, or in the one we are in, is kept too, since those worktrees are
+# long-lived.
 
 git fetch --all --prune; or exit
 git worktree prune
+set -l current (git rev-parse --show-toplevel)
+set -l claude_dir (path dirname (git rev-parse --path-format=absolute --git-common-dir))/.claude/worktrees/
 
 # The base remote is the one `gh` resolves PRs against: the remote marked by
 # `gh repo set-default`, else the first of upstream, github, origin.
@@ -33,7 +38,7 @@ end
 # the landed branches and delete them in a single `git branch -D`.
 set -l landed
 set -l kept 0
-for line in (git branch --format='%(refname:short)%09%(worktreepath)%09%(upstream:remotename)%09%(upstream:remoteref)%09%(upstream:track)%09%(objectname)')
+for line in (git branch --format='%(refname:lstrip=2)%09%(worktreepath)%09%(upstream:remotename)%09%(upstream:remoteref)%09%(upstream:track)%09%(objectname)')
     set -l parts (string split \t -- $line)
     set -l branch $parts[1]
     set -l worktree $parts[2]
@@ -53,6 +58,10 @@ for line in (git branch --format='%(refname:short)%09%(worktreepath)%09%(upstrea
         echo "git-trim: $branch landed in #"(string join ', #' -- $prs)
     end
     if test -n "$worktree"
+        if not string match -q -- "$claude_dir*" $worktree; or test "$worktree" = "$current"
+            echo "git-trim: keeping $branch, checked out at $worktree" >&2
+            continue
+        end
         if not git worktree remove -- $worktree
             echo "git-trim: keeping $branch (worktree not removable, see above)" >&2
             set kept (math $kept + 1)
@@ -63,7 +72,7 @@ for line in (git branch --format='%(refname:short)%09%(worktreepath)%09%(upstrea
 end
 
 if set -q landed[1]
-    git branch -D -- $landed
+    git branch -D -- $landed; or set kept (math $kept + 1)
 else if test $kept -eq 0
     echo "No branches to trim."
 end
