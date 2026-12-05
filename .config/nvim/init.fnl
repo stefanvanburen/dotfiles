@@ -629,6 +629,7 @@
                           :clojure
                           :comment
                           :css
+                          :csv
                           :diff
                           :djot
                           :dockerfile
@@ -668,6 +669,7 @@
                           :starlark
                           :textproto
                           :toml
+                          :tsv
                           :tsx
                           :typescript
                           :vhs
