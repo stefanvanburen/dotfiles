@@ -40,7 +40,7 @@ hooks = [
     name = "fish_indent --check",
     entry = "just fish-format-check",
     language = "system",
-    files = "\\.fish$",
+    types = ["text"],
   },
   {
     id = "rumdl",

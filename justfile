@@ -209,7 +209,22 @@ fnlfmt-check *files:
 fish-format-check *files:
     #!/usr/bin/env bash
     set -eu
-    fish_indent --check $(just _default-files "{{ files }}" '*.fish')
+    files=$(just _fish-files "{{ files }}")
+    [ -n "$files" ] || exit 0
+    fish_indent --check $files
+
+# Print the fish scripts among `files` (default: all tracked): `*.fish`, or a
+# fish shebang.
+[private]
+_fish-files files:
+    #!/usr/bin/env bash
+    set -eu
+    just _default-files "{{ files }}" '*' | while read -r f; do
+        case "$f" in
+            *.fish) echo "$f" ;;
+            *) if [ -f "$f" ] && head -n1 "$f" | grep -qE '^#!.*fish'; then echo "$f"; fi ;;
+        esac
+    done
 
 # Print the Python files among `files` (default: all tracked): `*.py`, or a
 # python or `uv run` shebang.
