@@ -964,6 +964,20 @@
                              ;; to charts because Terraform also uses *.yaml.tpl.
                              ".*/charts/.*%.ya?ml%.tpl" :helm}})
 
+;; Names the language a gotmpl buffer's text renders to, from its file
+;; extension, for after/queries/gotmpl/injections.scm: a Hugo layout ending in
+;; .html gets HTML between its actions. Other extensions get no injection.
+(let [host-langs {:html :html :xml :xml :svg :xml}]
+  (vim.treesitter.query.add_directive :set-gotmpl-host-lang!
+                                      (fn [_ _ source _ metadata]
+                                        (when (= (type source) :number)
+                                          (let [name (vim.api.nvim_buf_get_name source)]
+                                            (tset metadata :injection.language
+                                                  (. host-langs
+                                                     (or (name:match "%.(%w+)$")
+                                                         ""))))))
+                                      {:force true}))
+
 ;; Template files.
 (let [template-dir (vim.fs.joinpath (vim.fn.stdpath :config) :templates)]
   (vim.api.nvim_create_autocmd :BufNewFile
