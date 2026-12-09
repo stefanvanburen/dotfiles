@@ -10,17 +10,19 @@
 # release branch) is never PR-checked, and neither is any branch when the
 # base remote isn't on GitHub.
 #
-# A landed branch checked out in a Claude Code worktree (under
-# .claude/worktrees/ in the main worktree) has that worktree removed first,
-# never with --force: one with changes or untracked files is reported and its
-# branch kept, and git-trim exits 1. A branch checked out in any other
-# worktree, or in the one we are in, is kept too, since those worktrees are
-# long-lived.
+# A landed branch checked out in a linked worktree has that worktree removed
+# first, never with --force: one with changes or untracked files is reported
+# and its branch kept, and git-trim exits 1. A branch checked out in the main
+# worktree, in the one we are in, or in one that a running process has as its
+# working directory (another shell or agent session) is kept without
+# affecting the exit status. Orphaned processes (parent PID 1), such as test
+# workers left behind by a killed run, don't count as using a worktree.
 
 git fetch --all --prune; or exit
 git worktree prune
 set -l current (git rev-parse --show-toplevel)
-set -l claude_dir (path dirname (git rev-parse --path-format=absolute --git-common-dir))/.claude/worktrees/
+set -l main (path dirname (git rev-parse --path-format=absolute --git-common-dir))
+set -l cwds (lsof -nP -R -d cwd -FRn 2>/dev/null | awk '/^R/ { r = substr($0, 2) } /^n/ && r != 1 { print substr($0, 2) }')
 
 # The base remote is the one `gh` resolves PRs against: the remote marked by
 # `gh repo set-default`, else the first of upstream, github, origin.
@@ -58,8 +60,12 @@ for line in (git branch --format='%(refname:lstrip=2)%09%(worktreepath)%09%(upst
         echo "git-trim: $branch landed in #"(string join ', #' -- $prs)
     end
     if test -n "$worktree"
-        if not string match -q -- "$claude_dir*" $worktree; or test "$worktree" = "$current"
+        if test "$worktree" = "$current" -o "$worktree" = "$main"
             echo "git-trim: keeping $branch, checked out at $worktree" >&2
+            continue
+        end
+        if string match -q -- $worktree $cwds; or string match -q -- "$worktree/*" $cwds
+            echo "git-trim: keeping $branch, $worktree is in use" >&2
             continue
         end
         if not git worktree remove -- $worktree
