@@ -7,8 +7,9 @@
 # default branch, a fetched pull ref with no upstream at all. Squash merges
 # leave the tip unreachable from the default branch, so ancestry can't tell.
 # A branch tracking its own name on the base remote (the default branch, a
-# release branch) is never PR-checked, and neither is any branch when the
-# base remote isn't on GitHub.
+# release branch) is never PR-checked, nor is one tracking its remote's
+# default branch under the same name (a fork's `develop`), nor is any branch
+# when the base remote isn't on GitHub.
 #
 # A landed branch checked out in a linked worktree has that worktree removed
 # first, never with --force: one with changes or untracked files is reported
@@ -47,6 +48,10 @@ for line in (git branch --format='%(refname:lstrip=2)%09%(worktreepath)%09%(upst
     if test "$parts[5]" != "[gone]"
         test -n "$use_gh"; or continue
         test "$parts[3]" = "$base[1]" -a "$parts[4]" = "refs/heads/$branch"; and continue
+        if test -n "$parts[3]" -a "$parts[4]" = "refs/heads/$branch"
+            set -l head (git symbolic-ref -q --short refs/remotes/$parts[3]/HEAD)
+            test "$head" = "$parts[3]/$branch"; and continue
+        end
         # The search also matches a PR by its merge commit, which is where a
         # new branch cut from the default branch sits, so require the tip to
         # be one of the PR's own commits.
