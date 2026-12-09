@@ -49,6 +49,9 @@ Words and code are a maintenance burden, ensure we weigh that accordingly.
 - In repos that merge through PRs, commit on `svanburen/<kebab-name>`, never on
   `main`, and start a fresh branch for work unrelated to the current one.
 
+- Create worktrees under `.claude/worktrees/<name>` in the main checkout, not
+  as sibling directories; `git trim` removes them once their branch lands.
+
 - Commit messages: a title of at most 72 characters (measure it) so GitHub
   shows it whole; a body wrapped the way Neovim wraps a `gitcommit` buffer
   (`textwidth=72` from its runtime ftplugin, with hanging indents on numbered
