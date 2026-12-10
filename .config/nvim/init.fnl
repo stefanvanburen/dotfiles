@@ -543,9 +543,7 @@
 
 (let [nvim-lint (require :lint)
       ;; https://github.com/mfussenegger/nvim-lint#available-linters
-      linters (collect [k v (pairs {:fish [:fish]
-                                    :janet [:janet]
-                                    :markdown [:rumdl]})]
+      linters (collect [k v (pairs {:fish [:fish] :janet [:janet]})]
                 (values k
                         (icollect [_ v (ipairs v)]
                           (if (= 1 (vim.fn.executable v)) v))))
@@ -1231,6 +1229,7 @@
                         :janet_lsp
                         :just
                         :postgres_lsp
+                        :rumdl
                         :rust_analyzer
                         :tilt_ls
                         :tombi])

@@ -307,7 +307,7 @@ do
   local linters
   do
     local tbl_21_ = {}
-    for k, v in pairs({fish = {"fish"}, janet = {"janet"}, markdown = {"rumdl"}}) do
+    for k, v in pairs({fish = {"fish"}, janet = {"janet"}}) do
       local k_22_, v_23_
       local function _27_(...)
         local tbl_26_ = {}
@@ -820,7 +820,7 @@ local function tsqueryrc_settings()
     return {}
   end
 end
-local default_servers = {"bashls", "biome", "buf_ls", "clojure_lsp", "csskit", "docker_language_server", "fennel_ls", "helm_ls", "janet_lsp", "just", "postgres_lsp", "rust_analyzer", "tilt_ls", "tombi"}
+local default_servers = {"bashls", "biome", "buf_ls", "clojure_lsp", "csskit", "docker_language_server", "fennel_ls", "helm_ls", "janet_lsp", "just", "postgres_lsp", "rumdl", "rust_analyzer", "tilt_ls", "tombi"}
 local server_settings
 local function _112_(client)
   client.server_capabilities.documentFormattingProvider = false
