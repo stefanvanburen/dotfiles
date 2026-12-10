@@ -46,8 +46,6 @@
             :exrc true
             ;; Highlight only the number column when using cursorline.
             :cursorlineopt :number
-            ;; Remove linematch from default diffopt
-            :diffopt "internal,filler,closeoff"
             :completeopt "fuzzy,menu,menuone,popup,noselect"
             ;; Convenience for automatic formatting.
             ;;   t - auto-wrap text using textwidth
@@ -81,6 +79,10 @@
             :winborder :rounded}]
   (each [opt val (pairs opts)]
     (tset vim.opt opt val)))
+
+;; linematch breaks :diffget and :diffput.
+;; https://github.com/neovim/neovim/issues/22696
+(vim.opt.diffopt:remove :linematch:40)
 
 ;;; Plugins
 
@@ -1057,9 +1059,6 @@
 
 (map :n :<leader>vs #(vim.cmd {:cmd :vsplit}) {:desc "Create a vertical split"})
 
-;; Use Q to repeat last macro, rather than going into ex mode
-(map :n :Q "@@" {:desc "Repeat last macro"})
-
 ;; Swap the behavior of the ^ and 0 operators
 ;; ^ Usually goes to the first non-whitespace character, while 0 goes to the
 ;; first column in the line. ^ is more useful, but harder to hit, so swap it
@@ -1095,8 +1094,6 @@
 (map :n :<leader>tn #(vim.cmd {:cmd :tabnew}) {:desc "Create a new tab"})
 (map :n "]r" #(vim.cmd {:cmd :tabnext}) {:desc "Go to next tab"})
 (map :n "[r" #(vim.cmd {:cmd :tabprev}) {:desc "Go to prev tab"})
-
-(map :n :<C-l> ":nohlsearch<cr>" {:desc "Clear search highlight"})
 
 ;;; Diagnostics
 
