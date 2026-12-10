@@ -300,7 +300,7 @@ map("n", "<leader>tf", _26_, {desc = "Run all tests in the file"})
 do
   local conform = require("conform")
   conform.setup({formatters_by_ft = {fennel = {"fnlfmt"}, fish = {"fish_indent"}, yaml = {lsp_format = "never"}, json5 = {lsp_format = "never"}}, format_on_save = {timeout_ms = 5000}, default_format_opts = {lsp_format = "fallback"}})
-  vim.o.formatexpr = "v:lua.require'conform'.formatexpr()"
+  vim.o.formatexpr = conform.formatexpr
 end
 do
   local mason = require("mason")
@@ -340,7 +340,7 @@ do
   treesitter.install(treesitter_parsers)
   local function _31_(args)
     if pcall(vim.treesitter.start, args.buf) then
-      vim.wo[0][0]["foldexpr"] = "v:lua.vim.treesitter.foldexpr()"
+      vim.wo[0][0]["foldexpr"] = vim.treesitter.foldexpr
       vim.wo[0][0]["foldmethod"] = "expr"
       return nil
     else
@@ -484,7 +484,7 @@ local two_space = {expandtab = true, shiftwidth = 2}
 local four_space = {expandtab = true, shiftwidth = 4}
 local go_template = {expandtab = true, shiftwidth = 2, commentstring = "{{/* %s */}}"}
 local four_space_hash = {expandtab = true, shiftwidth = 4, commentstring = "# %s"}
-local git_folds = {foldmethod = "expr", foldexpr = "v:lua.MiniGit.diff_foldexpr()"}
+local git_folds = {foldmethod = "expr", foldexpr = require("mini.git").diff_foldexpr}
 local filetype_settings = {go = {textwidth = 100, expandtab = false}, javascript = two_space, javascriptreact = two_space, typescript = two_space, typescriptreact = two_space, html = two_space, css = two_space, cs = {commentstring = "// %s"}, helm = go_template, gotmpl = go_template, fish = four_space_hash, yaml = two_space, ["buf-config"] = two_space, svg = two_space, json = two_space, json5 = two_space, bash = two_space, toml = two_space, python = four_space, xml = four_space, starlark = four_space_hash, proto = {expandtab = true, shiftwidth = 2, commentstring = "// %s", cindent = true}, gitcommit = {spell = true}, gitconfig = {shiftwidth = 2, expandtab = false}, git = git_folds, diff = git_folds, fennel = {commentstring = ";; %s"}, sql = {wrap = true, commentstring = "-- %s", expandtab = true, shiftwidth = 4}, clojure = {expandtab = true, textwidth = 80}, kotlin = {commentstring = "// %s"}, just = {expandtab = true, shiftwidth = 4}, markdown = {spell = true, wrap = true, expandtab = false}}
 local _49_
 do
@@ -727,7 +727,7 @@ local function lsp_attach(_89_)
   else
   end
   if client:supports_method("textDocument/foldingRange") then
-    vim.wo[vim.api.nvim_get_current_win()][0]["foldexpr"] = "v:lua.vim.lsp.foldexpr()"
+    vim.wo[vim.api.nvim_get_current_win()][0]["foldexpr"] = vim.lsp.foldexpr
   else
   end
   if client:supports_method("textDocument/codeLens") then

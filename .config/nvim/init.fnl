@@ -538,7 +538,7 @@
                                      :json5 {:lsp_format :never}}
                   :format_on_save {:timeout_ms 5000}
                   :default_format_opts {:lsp_format :fallback}})
-  (set vim.o.formatexpr "v:lua.require'conform'.formatexpr()"))
+  (set vim.o.formatexpr conform.formatexpr))
 
 (let [mason (require :mason)]
   (mason.setup))
@@ -661,7 +661,7 @@
                                               ;; Default to treesitter folding (overridden if LSP supports it).
                                               ;; [0] scopes these window options to the buffer.
                                               (tset vim.wo 0 0 :foldexpr
-                                                    "v:lua.vim.treesitter.foldexpr()")
+                                                    vim.treesitter.foldexpr)
                                               (tset vim.wo 0 0 :foldmethod
                                                     :expr)))}))
 
@@ -823,7 +823,8 @@
 
 (local four-space-hash {:expandtab true :shiftwidth 4 :commentstring "# %s"})
 
-(local git-folds {:foldmethod :expr :foldexpr "v:lua.MiniGit.diff_foldexpr()"})
+(local git-folds
+       {:foldmethod :expr :foldexpr (. (require :mini.git) :diff_foldexpr)})
 
 (local filetype-settings
        {:go {:expandtab false :textwidth 100}
@@ -1142,8 +1143,7 @@
                                     :callback vim.lsp.buf.clear_references})))
   (when (client:supports_method :textDocument/foldingRange)
     ;; [0] scopes this window option to the buffer.
-    (tset vim.wo (vim.api.nvim_get_current_win) 0 :foldexpr
-          "v:lua.vim.lsp.foldexpr()"))
+    (tset vim.wo (vim.api.nvim_get_current_win) 0 :foldexpr vim.lsp.foldexpr))
   ;; :bufnr only — also passing :client_id sets the marker on the client rather
   ;; than the buffer, and buffers default to disabled, so nothing turns on.
   (when (client:supports_method :textDocument/codeLens)
