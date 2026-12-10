@@ -135,7 +135,6 @@
                "https://github.com/neovim/nvim-lspconfig"
                "https://github.com/b0o/SchemaStore.nvim"
                "https://github.com/stevearc/conform.nvim"
-               "https://github.com/mfussenegger/nvim-lint"
                "https://github.com/mason-org/mason.nvim"
                "https://github.com/mason-org/mason-lspconfig.nvim"
                "https://github.com/nvim-treesitter/nvim-treesitter"
@@ -540,26 +539,6 @@
                   :format_on_save {:timeout_ms 5000}
                   :default_format_opts {:lsp_format :fallback}})
   (set vim.o.formatexpr "v:lua.require'conform'.formatexpr()"))
-
-(let [nvim-lint (require :lint)
-      ;; https://golangci-lint.run/docs/configuration/file/
-      golangci-configs [:.golangci.yml
-                        :.golangci.yaml
-                        :.golangci.toml
-                        :.golangci.json]]
-  ;; golangci-lint runs only in projects that configure it, from the directory
-  ;; holding that config, with whichever version the project puts on $PATH.
-  (vim.api.nvim_create_autocmd :BufWritePost
-                               {:group (vim.api.nvim_create_augroup :lint {})
-                                :pattern :*.go
-                                :callback (fn [ev]
-                                            (let [root (vim.fs.root ev.buf
-                                                                    golangci-configs)]
-                                              (when (and root
-                                                         (= 1
-                                                            (vim.fn.executable :golangci-lint)))
-                                                (nvim-lint.try_lint :golangcilint
-                                                                    {:cwd root}))))}))
 
 (let [mason (require :mason)]
   (mason.setup))
@@ -1253,6 +1232,19 @@
         ;; `man` -- and `man` honors MANPAGER even when writing to a pipe, so the
         ;; inherited `nvim +Man!` would block the request forever.
         :fish_lsp {:cmd_env {:MANPAGER :cat}}
+        ;; golangci-lint runs only in projects that configure it, with
+        ;; whichever version the project puts on $PATH.
+        ;; https://golangci-lint.run/docs/configuration/file/
+        :golangci_lint_ls {:root_dir (fn [buf on-dir]
+                                       (let [root (vim.fs.root buf
+                                                               [:.golangci.yml
+                                                                :.golangci.yaml
+                                                                :.golangci.toml
+                                                                :.golangci.json])]
+                                         (when (and root
+                                                    (= 1
+                                                       (vim.fn.executable :golangci-lint)))
+                                           (on-dir root))))}
         :ruff {:cmd (venv-cmd :ruff)}
         :lua_ls {:settings {:Lua {:runtime {:version :LuaJIT}
                                   :workspace {:checkThirdParty false
