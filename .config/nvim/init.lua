@@ -760,16 +760,16 @@ local function lsp_attach(_97_)
     local function _99_()
       return vim.lsp.buf.code_action({context = {only = {"source.organizeImports"}}, apply = true})
     end
-    map("n", "gro", _99_, {buffer = buf, desc = "Organize Imports"})
+    map("n", "gro", _99_, {buf = buf, desc = "Organize Imports"})
   else
   end
   if organize_imports_on_save[client.name] then
     local group = vim.api.nvim_create_augroup(("organize-imports-" .. client.name), {clear = false})
-    vim.api.nvim_clear_autocmds({group = group, buffer = buf})
+    vim.api.nvim_clear_autocmds({group = group, buf = buf})
     local function _101_()
       return organize_imports(client, buf)
     end
-    vim.api.nvim_create_autocmd("BufWritePre", {group = group, buffer = buf, callback = _101_})
+    vim.api.nvim_create_autocmd("BufWritePre", {group = group, buf = buf, callback = _101_})
   else
   end
   if client:supports_method("textDocument/inlayHint") then
@@ -792,10 +792,10 @@ local function lsp_attach(_97_)
   end
   if client:supports_method("textDocument/completion") then
     vim.lsp.completion.enable(true, client.id, buf, {autotrigger = true})
-    map("i", "<C-space>", vim.lsp.completion.get, {buffer = buf, desc = "Manually trigger completion"})
+    map("i", "<C-space>", vim.lsp.completion.get, {buf = buf, desc = "Manually trigger completion"})
   else
   end
-  return map("n", "gD", vim.lsp.buf.declaration, {buffer = buf, desc = "Go to declaration"})
+  return map("n", "gD", vim.lsp.buf.declaration, {buf = buf, desc = "Go to declaration"})
 end
 vim.api.nvim_create_autocmd("LspAttach", {group = vim.api.nvim_create_augroup("lsp-attach", {}), callback = lsp_attach})
 local schemastore = require("schemastore")

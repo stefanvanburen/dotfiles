@@ -1152,14 +1152,14 @@
   (when (client:supports_method :textDocument/codeAction)
     (map :n :gro #(vim.lsp.buf.code_action {:context {:only [:source.organizeImports]}
                                             :apply true})
-         {:buffer buf :desc "Organize Imports"}))
+         {: buf :desc "Organize Imports"}))
   (when (. organize-imports-on-save client.name)
     (let [group (vim.api.nvim_create_augroup (.. :organize-imports- client.name)
                                              {:clear false})]
-      (vim.api.nvim_clear_autocmds {: group :buffer buf})
+      (vim.api.nvim_clear_autocmds {: group : buf})
       (vim.api.nvim_create_autocmd :BufWritePre
                                    {: group
-                                    :buffer buf
+                                    : buf
                                     :callback #(organize-imports client buf)})))
   (when (client:supports_method :textDocument/inlayHint)
     (vim.lsp.inlay_hint.enable true {:bufnr buf}))
@@ -1185,8 +1185,8 @@
   (when (client:supports_method :textDocument/completion)
     (vim.lsp.completion.enable true client.id buf {:autotrigger true})
     (map :i :<C-space> vim.lsp.completion.get
-         {:buffer buf :desc "Manually trigger completion"}))
-  (map :n :gD vim.lsp.buf.declaration {:buffer buf :desc "Go to declaration"}))
+         {: buf :desc "Manually trigger completion"}))
+  (map :n :gD vim.lsp.buf.declaration {: buf :desc "Go to declaration"}))
 
 (vim.api.nvim_create_autocmd :LspAttach
                              {:group (vim.api.nvim_create_augroup :lsp-attach
