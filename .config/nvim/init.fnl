@@ -636,7 +636,6 @@
                           :comment
                           :css
                           :csv
-                          :diff
                           :djot
                           :dockerfile
                           :editorconfig
