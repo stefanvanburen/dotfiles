@@ -101,15 +101,13 @@
                                               (when (not ev.data.active)
                                                 (vim.cmd.packadd pkg))
                                               (vim.cmd {: cmd})))
-                                          (when (= ev.data.spec.name
-                                                   :tree-sitter-ghostty)
-                                            (let [pkg-dir (.. (vim.fn.stdpath :data)
-                                                              :/site/pack/core/opt/tree-sitter-ghostty)
-                                                  proc (vim.system [:make
-                                                                    :-C
-                                                                    pkg-dir
-                                                                    :nvim_install])]
-                                              (proc:wait))))})
+                                          (when (and (= ev.data.spec.name
+                                                        :tree-sitter-ghostty)
+                                                     (not= ev.data.kind :delete))
+                                            (: (vim.system [:make
+                                                            :nvim_install]
+                                                           {:cwd ev.data.path})
+                                               :wait)))})
 
 (vim.pack.add ["https://github.com/nvim-mini/mini.nvim"
                ;; snippets
@@ -126,7 +124,7 @@
                "https://git.sr.ht/~mellow/supplement.nvim"
                "https://github.com/barrettruth/diffs.nvim"
                "https://github.com/tpope/vim-dispatch"
-               ;; dispatch is a dependency of dadbod
+               ;; dadbod's interactive :DB uses dispatch's :Start when present
                "https://github.com/tpope/vim-dadbod"
                "https://github.com/janet-lang/janet.vim"
                "https://github.com/qvalentin/helm-ls.nvim"

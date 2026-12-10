@@ -25,10 +25,8 @@ local function _1_(ev)
     else
     end
   end
-  if (ev.data.spec.name == "tree-sitter-ghostty") then
-    local pkg_dir = (vim.fn.stdpath("data") .. "/site/pack/core/opt/tree-sitter-ghostty")
-    local proc = vim.system({"make", "-C", pkg_dir, "nvim_install"})
-    return proc:wait()
+  if ((ev.data.spec.name == "tree-sitter-ghostty") and (ev.data.kind ~= "delete")) then
+    return vim.system({"make", "nvim_install"}, {cwd = ev.data.path}):wait()
   else
     return nil
   end
