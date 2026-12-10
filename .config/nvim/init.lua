@@ -308,7 +308,7 @@ do
 end
 do
   local mason_lspconfig = require("mason-lspconfig")
-  mason_lspconfig.setup({automatic_enable = false})
+  mason_lspconfig.setup({ensure_installed = {"bashls", "clojure_lsp", "csskit", "docker_language_server", "fennel_ls", "gh_actions_ls", "golangci_lint_ls", "gopls", "jsonls", "just", "lua_ls", "postgres_lsp", "shuck", "ts_query_ls", "tsc", "yamlls"}, automatic_enable = false})
 end
 local function parser_fork(url, branch)
   local head

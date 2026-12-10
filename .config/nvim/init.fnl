@@ -545,7 +545,25 @@
 
 (let [mason-lspconfig (require :mason-lspconfig)]
   ;; Disable auto-enable; servers are enabled explicitly below via vim.lsp.enable.
-  (mason-lspconfig.setup {:automatic_enable false}))
+  ;; ensure_installed lists the enabled servers that Mason installs; the rest
+  ;; come from the Brewfile or a project's toolchain.
+  (mason-lspconfig.setup {:automatic_enable false
+                          :ensure_installed [:bashls
+                                             :clojure_lsp
+                                             :csskit
+                                             :docker_language_server
+                                             :fennel_ls
+                                             :gh_actions_ls
+                                             :golangci_lint_ls
+                                             :gopls
+                                             :jsonls
+                                             :just
+                                             :lua_ls
+                                             :postgres_lsp
+                                             :shuck
+                                             :ts_query_ls
+                                             :tsc
+                                             :yamlls]}))
 
 ;; Install info for one of my parser forks, tracking the head of `branch`.
 ;; nvim-treesitter only reinstalls a parser when its revision changes, so the
