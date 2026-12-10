@@ -164,7 +164,6 @@
 
 ;; mini modules that need nothing beyond the default setup.
 (each [_ module (ipairs [:pairs
-                         :ai
                          :splitjoin
                          ;; Alt+hjkl moves the current line, or the selection in Visual mode.
                          :move
@@ -178,6 +177,11 @@
                          :indentscope
                          :bracketed])]
   ((. (require (.. :mini. module)) :setup)))
+
+;; mini.ai leaves `al` / `il` to Neovim's whole-buffer and current-line
+;; textobjects, as its "last" variants go unused. :help MiniAi-default-al-il
+(let [mini-ai (require :mini.ai)]
+  (mini-ai.setup {:mappings {:around_last "" :inside_last ""}}))
 
 ;; mini.ai claims `an` / `in`, shadowing Neovim's treesitter parent/child
 ;; selection, so rebind that here.

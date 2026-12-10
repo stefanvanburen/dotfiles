@@ -40,8 +40,12 @@ do
   mini_basics.setup({mappings = {basic = false}})
 end
 local map = vim.keymap.set
-for _, module in ipairs({"pairs", "ai", "splitjoin", "move", "starter", "jump", "cmdline", "jump2d", "colors", "indentscope", "bracketed"}) do
+for _, module in ipairs({"pairs", "splitjoin", "move", "starter", "jump", "cmdline", "jump2d", "colors", "indentscope", "bracketed"}) do
   require(("mini." .. module)).setup()
+end
+do
+  local mini_ai = require("mini.ai")
+  mini_ai.setup({mappings = {around_last = "", inside_last = ""}})
 end
 local function _5_()
   return vim.treesitter.select("parent", vim.v.count1)
