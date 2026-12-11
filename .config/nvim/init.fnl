@@ -1226,9 +1226,7 @@
 (local server-settings
        {:gopls {;; https://go.dev/gopls/daemon
                 :cmd [:gopls :-remote=auto]
-                :settings {:gopls {;; https://go.dev/gopls/settings#semantictokens-bool
-                                   :semanticTokens true
-                                   ;; Tree-sitter tells keywords apart (`return`,
+                :settings {:gopls {;; Tree-sitter tells keywords apart (`return`,
                                    ;; `import`, `map`) and highlights escapes within
                                    ;; strings; gopls's tokens for both are coarser
                                    ;; and would cover that.
