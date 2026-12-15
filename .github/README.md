@@ -1,6 +1,6 @@
 # dotfiles
 
-[fish](https://fishshell.com), [neovim](https://neovim.io), [macOS](https://www.apple.com/macos/)
+[fish](https://fishshell.com), [neovim](https://neovim.io), [Rex](https://www.superlogical.com/rex), [macOS](https://www.apple.com/macos/)
 
 ## Setup
 

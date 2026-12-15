@@ -37,7 +37,7 @@ macos-defaults-dictionary:
 
 # https://daringfireball.net/linked/2026/04/13/macos-zoom-gesture
 # Requires Full Disk Access for the invoking terminal:
-#   System Settings -> Privacy & Security -> Full Disk Access -> add the terminal.
+#   System Settings -> Privacy & Security -> Full Disk Access -> add Rex (or whatever).
 # Enable the Zoom "Peek" gesture (Ctrl+scroll to zoom, unsmoothed for pixel clarity).
 [macos]
 macos-defaults-zoom-peek:
