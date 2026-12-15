@@ -25,14 +25,10 @@ local function _1_(ev)
     else
     end
   end
-  if ((ev.data.spec.name == "tree-sitter-ghostty") and (ev.data.kind ~= "delete")) then
-    return vim.system({"make", "nvim_install"}, {cwd = ev.data.path}):wait()
-  else
-    return nil
-  end
+  return nil
 end
 vim.api.nvim_create_autocmd("PackChanged", {group = vim.api.nvim_create_augroup("pack-changed", {}), callback = _1_})
-vim.pack.add({"https://github.com/nvim-mini/mini.nvim", "https://github.com/rafamadriz/friendly-snippets", "https://github.com/chrisgrieser/nvim-scissors", "https://github.com/chrisgrieser/nvim-origami", "https://github.com/tpope/vim-eunuch", "https://github.com/andymass/vim-matchup", "https://github.com/tpope/vim-abolish", "https://github.com/rktjmp/paperplanes.nvim", "https://github.com/tpope/vim-fugitive", "https://github.com/tpope/vim-rhubarb", "https://git.sr.ht/~willdurand/srht.vim", "https://git.sr.ht/~mellow/supplement.nvim", "https://github.com/barrettruth/diffs.nvim", "https://github.com/tpope/vim-dispatch", "https://github.com/tpope/vim-dadbod", "https://github.com/janet-lang/janet.vim", "https://github.com/qvalentin/helm-ls.nvim", "https://github.com/Olical/nfnl", "https://github.com/Olical/conjure", "https://github.com/gpanders/nvim-parinfer", "https://github.com/vim-test/vim-test", "https://github.com/neovim/nvim-lspconfig", "https://github.com/b0o/SchemaStore.nvim", "https://github.com/stevearc/conform.nvim", "https://github.com/mason-org/mason.nvim", "https://github.com/mason-org/mason-lspconfig.nvim", "https://github.com/nvim-treesitter/nvim-treesitter", "https://github.com/nvim-treesitter/nvim-treesitter-context", "https://github.com/bezhermoso/tree-sitter-ghostty", "https://github.com/julienvincent/nvim-paredit", "https://github.com/stefanvanburen/rams", "https://github.com/rktjmp/lush.nvim", "https://github.com/zenbones-theme/zenbones.nvim", "https://github.com/rose-pine/neovim", "https://github.com/stefanvanburen/usgc-nvim", "https://github.com/miikanissi/modus-themes.nvim"})
+vim.pack.add({"https://github.com/nvim-mini/mini.nvim", "https://github.com/rafamadriz/friendly-snippets", "https://github.com/chrisgrieser/nvim-scissors", "https://github.com/chrisgrieser/nvim-origami", "https://github.com/tpope/vim-eunuch", "https://github.com/andymass/vim-matchup", "https://github.com/tpope/vim-abolish", "https://github.com/rktjmp/paperplanes.nvim", "https://github.com/tpope/vim-fugitive", "https://github.com/tpope/vim-rhubarb", "https://git.sr.ht/~willdurand/srht.vim", "https://git.sr.ht/~mellow/supplement.nvim", "https://github.com/barrettruth/diffs.nvim", "https://github.com/tpope/vim-dispatch", "https://github.com/tpope/vim-dadbod", "https://github.com/janet-lang/janet.vim", "https://github.com/qvalentin/helm-ls.nvim", "https://github.com/Olical/nfnl", "https://github.com/Olical/conjure", "https://github.com/gpanders/nvim-parinfer", "https://github.com/vim-test/vim-test", "https://github.com/neovim/nvim-lspconfig", "https://github.com/b0o/SchemaStore.nvim", "https://github.com/stevearc/conform.nvim", "https://github.com/mason-org/mason.nvim", "https://github.com/mason-org/mason-lspconfig.nvim", "https://github.com/nvim-treesitter/nvim-treesitter", "https://github.com/nvim-treesitter/nvim-treesitter-context", "https://github.com/julienvincent/nvim-paredit", "https://github.com/stefanvanburen/rams", "https://github.com/rktjmp/lush.nvim", "https://github.com/zenbones-theme/zenbones.nvim", "https://github.com/rose-pine/neovim", "https://github.com/stefanvanburen/usgc-nvim", "https://github.com/miikanissi/modus-themes.nvim"})
 do
   local mini_basics = require("mini.basics")
   mini_basics.setup({mappings = {basic = false}})
@@ -45,14 +41,14 @@ do
   local mini_ai = require("mini.ai")
   mini_ai.setup({mappings = {around_last = "", inside_last = ""}})
 end
-local function _5_()
+local function _4_()
   return vim.treesitter.select("parent", vim.v.count1)
 end
-map("x", "+", _5_, {desc = "Select parent node"})
-local function _6_()
+map("x", "+", _4_, {desc = "Select parent node"})
+local function _5_()
   return vim.treesitter.select("child", vim.v.count1)
 end
-map("x", "-", _6_, {desc = "Select child node"})
+map("x", "-", _5_, {desc = "Select child node"})
 do
   local mini_keymap = require("mini.keymap")
   mini_keymap.setup()
@@ -97,26 +93,26 @@ do
   map("n", "<leader>fr", mini_extra.pickers.oldfiles, {desc = "Pick recent files"})
   map("n", "<leader>fH", mini_extra.pickers.git_hunks, {desc = "Pick git hunks"})
   map("n", "<leader>ft", mini_extra.pickers.treesitter, {desc = "Pick treesitter nodes"})
-  local function _7_()
+  local function _6_()
     return mini_extra.pickers.buf_lines({scope = "current"})
   end
-  map("n", "<leader>f/", _7_, {desc = "Pick lines in buffer"})
-  local function _8_()
+  map("n", "<leader>f/", _6_, {desc = "Pick lines in buffer"})
+  local function _7_()
     return mini_extra.pickers.lsp({scope = "document_symbol"})
   end
-  map("n", "<leader>fs", _8_, {desc = "Pick document symbols"})
-  local function _9_()
+  map("n", "<leader>fs", _7_, {desc = "Pick document symbols"})
+  local function _8_()
     return mini_extra.pickers.lsp({scope = "workspace_symbol_live"})
   end
-  map("n", "<leader>fS", _9_, {desc = "Pick workspace symbols (live)"})
-  local function _10_()
+  map("n", "<leader>fS", _8_, {desc = "Pick workspace symbols (live)"})
+  local function _9_()
     return mini_extra.pickers.list({scope = "quickfix"})
   end
-  map("n", "<leader>fq", _10_, {desc = "Pick quickfix list"})
-  local function _11_()
+  map("n", "<leader>fq", _9_, {desc = "Pick quickfix list"})
+  local function _10_()
     return mini_extra.pickers.list({scope = "jump"})
   end
-  map("n", "<leader>fj", _11_, {desc = "Pick jumplist"})
+  map("n", "<leader>fj", _10_, {desc = "Pick jumplist"})
 end
 do
   local mini_misc = require("mini.misc")
@@ -135,14 +131,14 @@ do
   local i_27_ = 0
   for _, pattern in ipairs({"%f[#%w_]#%d+", "%f[%w_]GH%-%d+", (owner .. repo .. "#%d+"), ("%f[%w_@]" .. sha), (owner .. "@" .. sha), (owner .. repo .. "@" .. sha)}) do
     local val_28_
-    local function _12_(_241)
+    local function _11_(_241)
       if (vim.bo[_241].filetype == "gitcommit") then
         return (pattern .. word_end)
       else
         return nil
       end
     end
-    val_28_ = _12_
+    val_28_ = _11_
     if (nil ~= val_28_) then
       i_27_ = (i_27_ + 1)
       tbl_26_[i_27_] = val_28_
@@ -202,27 +198,27 @@ local function github_reference_path(text, here)
 end
 local function github_reference_extmark(buf, text, data)
   local path = github_reference_path(text, github_repo(buf))
-  local _19_
+  local _18_
   if path then
-    _19_ = ("https://github.com/" .. path)
+    _18_ = ("https://github.com/" .. path)
   else
-    _19_ = nil
+    _18_ = nil
   end
-  return {hl_group = data.hl_group, end_row = (data.line - 1), end_col = data.to_col, priority = 200, url = _19_}
+  return {hl_group = data.hl_group, end_row = (data.line - 1), end_col = data.to_col, priority = 200, url = _18_}
 end
 do
   local mini_hipatterns = require("mini.hipatterns")
   mini_hipatterns.setup({highlighters = {github_reference = {pattern = github_reference_patterns, group = github_reference_group, extmark_opts = github_reference_extmark}, hex_color = mini_hipatterns.gen_highlighter.hex_color(), fixme = {pattern = "FIXME", group = "MiniHipatternsFixme"}, hack = {pattern = "HACK", group = "MiniHipatternsHack"}, todo = {pattern = "TODO", group = "MiniHipatternsTodo"}, note = {pattern = "NOTE", group = "MiniHipatternsNote"}}})
 end
-local function _21_(args)
+local function _20_(args)
   vim.b[args.buf]["miniindentscope_disable"] = true
   return nil
 end
-vim.api.nvim_create_autocmd("FileType", {group = vim.api.nvim_create_augroup("indentscope-disable", {}), pattern = {"checkhealth", "diff", "fugitive", "git", "gitcommit", "help", "man", "minifiles", "qf", "starter"}, callback = _21_})
+vim.api.nvim_create_autocmd("FileType", {group = vim.api.nvim_create_augroup("indentscope-disable", {}), pattern = {"checkhealth", "diff", "fugitive", "git", "gitcommit", "help", "man", "minifiles", "qf", "starter"}, callback = _20_})
 do
   local mini_files = require("mini.files")
   mini_files.setup({mappings = {go_in_plus = "<CR>"}})
-  local function _22_()
+  local function _21_()
     local buf_name = vim.api.nvim_buf_get_name(0)
     if vim.uv.fs_stat(buf_name) then
       return mini_files.open(buf_name, false)
@@ -230,7 +226,7 @@ do
       return mini_files.open()
     end
   end
-  map("n", "-", _22_, {desc = "Open the file picker from the current file, or in the current working directory if the file does not exist"})
+  map("n", "-", _21_, {desc = "Open the file picker from the current file, or in the current working directory if the file does not exist"})
 end
 do
   local mini_notify = require("mini.notify")
@@ -278,10 +274,10 @@ map("n", "<leader>mm", ":make<cr>", {desc = ":make"})
 map("n", "<leader>MM", ":Make<cr>", {desc = ":Make (vim-dispatch async)"})
 map("n", "<leader>m!", ":make!<cr>", {desc = ":make! (no jump to first error)"})
 map("n", "<leader>M!", ":Make!<cr>", {desc = ":Make! (vim-dispatch async, no jump to first error)"})
-local function _24_()
+local function _23_()
   return vim.cmd({cmd = "DB", args = {"$DATABASE_URL"}})
 end
-map("n", "<leader>db", _24_, {desc = "Open dadbod to the current $DATABASE_URL"})
+map("n", "<leader>db", _23_, {desc = "Open dadbod to the current $DATABASE_URL"})
 vim.g["conjure#highlight#enabled"] = true
 vim.g["conjure#client#clojure#nrepl#connection#auto_repl#hidden"] = true
 vim.g["conjure#filetype#janet"] = "conjure.client.janet.stdio"
@@ -289,14 +285,14 @@ vim.g["conjure#mapping#doc_word"] = false
 vim.g["test#strategy"] = "neovim_sticky"
 vim.g["test#neovim_sticky#reopen_window"] = 1
 vim.g["test#neovim#term_position"] = "horizontal 30"
-local function _25_()
+local function _24_()
   return vim.cmd({cmd = "TestNearest"})
 end
-map("n", "<leader>tt", _25_, {desc = "Run nearest test"})
-local function _26_()
+map("n", "<leader>tt", _24_, {desc = "Run nearest test"})
+local function _25_()
   return vim.cmd({cmd = "TestFile"})
 end
-map("n", "<leader>tf", _26_, {desc = "Run all tests in the file"})
+map("n", "<leader>tf", _25_, {desc = "Run all tests in the file"})
 do
   local conform = require("conform")
   conform.setup({formatters_by_ft = {fennel = {"fnlfmt"}, fish = {"fish_indent"}, yaml = {lsp_format = "never"}, json5 = {lsp_format = "never"}}, format_on_save = {timeout_ms = 5000}, default_format_opts = {lsp_format = "fallback"}})
@@ -324,21 +320,21 @@ local function parser_fork(url, branch)
   end
   return {url = url, branch = branch, revision = head}
 end
-local function _29_()
+local function _28_()
   require("nvim-treesitter.parsers")["go"]["install_info"] = parser_fork("https://github.com/stefanvanburen/tree-sitter-go", "master")
   return nil
 end
-vim.api.nvim_create_autocmd("User", {group = vim.api.nvim_create_augroup("treesitter-go-fork", {}), pattern = "TSUpdate", callback = _29_})
-local function _30_()
+vim.api.nvim_create_autocmd("User", {group = vim.api.nvim_create_augroup("treesitter-go-fork", {}), pattern = "TSUpdate", callback = _28_})
+local function _29_()
   require("nvim-treesitter.parsers")["cel"] = {install_info = parser_fork("https://github.com/stefanvanburen/tree-sitter-cel", "main")}
   return nil
 end
-vim.api.nvim_create_autocmd("User", {group = vim.api.nvim_create_augroup("treesitter-cel-fork", {}), pattern = "TSUpdate", callback = _30_})
+vim.api.nvim_create_autocmd("User", {group = vim.api.nvim_create_augroup("treesitter-cel-fork", {}), pattern = "TSUpdate", callback = _29_})
 do
   local treesitter = require("nvim-treesitter")
   local treesitter_parsers = {"c", "lua", "vim", "vimdoc", "query", "bash", "c_sharp", "cel", "clojure", "comment", "css", "csv", "djot", "dockerfile", "editorconfig", "fennel", "fish", "git_config", "git_rebase", "gitattributes", "gitcommit", "gitignore", "go", "gomod", "gosum", "gotmpl", "helm", "html", "http", "janet_simple", "java", "javascript", "json", "json5", "jsx", "just", "kotlin", "make", "markdown", "markdown_inline", "proto", "python", "requirements", "ruby", "rust", "sql", "ssh_config", "starlark", "textproto", "toml", "tsv", "tsx", "typescript", "vhs", "xml", "yaml", "zig"}
   treesitter.install(treesitter_parsers)
-  local function _31_(args)
+  local function _30_(args)
     if pcall(vim.treesitter.start, args.buf) then
       vim.wo[0][0]["foldexpr"] = vim.treesitter.foldexpr
       vim.wo[0][0]["foldmethod"] = "expr"
@@ -347,7 +343,7 @@ do
       return nil
     end
   end
-  vim.api.nvim_create_autocmd("FileType", {group = vim.api.nvim_create_augroup("treesitter", {}), callback = _31_})
+  vim.api.nvim_create_autocmd("FileType", {group = vim.api.nvim_create_augroup("treesitter", {}), callback = _30_})
 end
 do
   local filetype_to_langs = {c_sharp = {"csharp"}, bash = {"shellsession", "console", "shell_session"}, diff = {"patch"}, objc = {"objectivec"}, proto = {"protobuf"}, yaml = {"buf-config", "yaml.github-actions"}, starlark = {"tiltfile"}}
@@ -365,73 +361,73 @@ do
 end
 local function seasonal_colorscheme()
   local now = os.date("*t")
-  local case_33_ = now.month
-  if (case_33_ == 1) then
+  local case_32_ = now.month
+  if (case_32_ == 1) then
     return "miniwinter"
-  elseif (case_33_ == 2) then
+  elseif (case_32_ == 2) then
     if (now.day < 4) then
       return "miniwinter"
     else
       return "minispring"
     end
-  elseif (case_33_ == 3) then
+  elseif (case_32_ == 3) then
     return "minispring"
-  elseif (case_33_ == 4) then
+  elseif (case_32_ == 4) then
     return "minispring"
-  elseif (case_33_ == 5) then
+  elseif (case_32_ == 5) then
     if (now.day < 6) then
       return "minispring"
     else
       return "minisummer"
     end
-  elseif (case_33_ == 6) then
+  elseif (case_32_ == 6) then
     return "minisummer"
-  elseif (case_33_ == 7) then
+  elseif (case_32_ == 7) then
     return "minisummer"
-  elseif (case_33_ == 8) then
+  elseif (case_32_ == 8) then
     if (now.day < 8) then
       return "minisummer"
     else
       return "miniautumn"
     end
-  elseif (case_33_ == 9) then
+  elseif (case_32_ == 9) then
     return "miniautumn"
-  elseif (case_33_ == 10) then
+  elseif (case_32_ == 10) then
     return "miniautumn"
-  elseif (case_33_ == 11) then
+  elseif (case_32_ == 11) then
     if (now.day < 8) then
       return "miniautumn"
     else
       return "miniwinter"
     end
-  elseif (case_33_ == 12) then
+  elseif (case_32_ == 12) then
     return "miniwinter"
   else
     return nil
   end
 end
 local semantic_highlights = {["@lsp.mod.shadowing.go"] = {bold = true, underline = true}, ["@lsp.mod.readonly.go"] = {link = "@constant"}, ["@lsp.typemod.variable.defaultLibrary.go"] = {link = "@constant.builtin"}, ["@lsp.typemod.variable.static.go"] = {}, ["@lsp.mod.readonly.python"] = {link = "@constant"}}
-local function _39_()
+local function _38_()
   for group, hl in pairs(semantic_highlights) do
     vim.api.nvim_set_hl(0, group, hl)
   end
   return nil
 end
-vim.api.nvim_create_autocmd("ColorScheme", {group = vim.api.nvim_create_augroup("lsp-semantic-highlights", {}), callback = _39_})
-local function _40_()
-  local function _41_()
+vim.api.nvim_create_autocmd("ColorScheme", {group = vim.api.nvim_create_augroup("lsp-semantic-highlights", {}), callback = _38_})
+local function _39_()
+  local function _40_()
     local tmp_9_ = vim.api.nvim_get_hl(0, {name = "LspReferenceText", link = false})
     tmp_9_["underline"] = true
     return tmp_9_
   end
-  return vim.api.nvim_set_hl(0, "LspReferenceWrite", _41_())
+  return vim.api.nvim_set_hl(0, "LspReferenceWrite", _40_())
 end
-vim.api.nvim_create_autocmd("ColorScheme", {group = vim.api.nvim_create_augroup("lsp-reference-write", {}), callback = _40_})
+vim.api.nvim_create_autocmd("ColorScheme", {group = vim.api.nvim_create_augroup("lsp-reference-write", {}), callback = _39_})
 vim.cmd.colorscheme(seasonal_colorscheme())
-local function _42_()
+local function _41_()
   return vim.cmd.colorscheme(seasonal_colorscheme())
 end
-vim.api.nvim_create_autocmd("OptionSet", {group = vim.api.nvim_create_augroup("background", {}), nested = true, pattern = "background", callback = _42_})
+vim.api.nvim_create_autocmd("OptionSet", {group = vim.api.nvim_create_augroup("background", {}), nested = true, pattern = "background", callback = _41_})
 vim.api.nvim_create_autocmd("VimResized", {group = vim.api.nvim_create_augroup("resize", {}), command = ":wincmd ="})
 local fileline_patterns = {"^(.+):(%d+):(%d+):?$", "^(.+):(%d+):?$", "^(.+)%((%d+):(%d+)%)$", "^(.+)%((%d+)%)$", "^(.+)#L(%d+)-L?%d+$", "^(.+)#L(%d+)$"}
 local function parse_fileline(name)
@@ -456,14 +452,14 @@ local function fileline_jump(args)
   if (parsed and (1 == vim.fn.filereadable(parsed.file))) then
     local orphan = args.buf
     vim.cmd.edit({args = {vim.fn.fnameescape(parsed.file)}, mods = {keepalt = true}})
-    local function _45_()
+    local function _44_()
       if vim.api.nvim_buf_is_valid(orphan) then
         return vim.api.nvim_buf_delete(orphan, {})
       else
         return nil
       end
     end
-    vim.schedule(_45_)
+    vim.schedule(_44_)
     do
       local lnum = math.max(1, math.min(parsed.line, vim.api.nvim_buf_line_count(0)))
       local ccol
@@ -486,13 +482,13 @@ local go_template = {expandtab = true, shiftwidth = 2, commentstring = "{{/* %s 
 local four_space_hash = {expandtab = true, shiftwidth = 4, commentstring = "# %s"}
 local git_folds = {foldmethod = "expr", foldexpr = require("mini.git").diff_foldexpr}
 local filetype_settings = {go = {textwidth = 100, expandtab = false}, javascript = two_space, javascriptreact = two_space, typescript = two_space, typescriptreact = two_space, html = two_space, css = two_space, cs = {commentstring = "// %s"}, helm = go_template, gotmpl = go_template, fish = four_space_hash, yaml = two_space, ["buf-config"] = two_space, svg = two_space, json = two_space, json5 = two_space, bash = two_space, toml = two_space, python = four_space, xml = four_space, starlark = four_space_hash, proto = {expandtab = true, shiftwidth = 2, commentstring = "// %s", cindent = true}, gitcommit = {spell = true}, gitconfig = {shiftwidth = 2, expandtab = false}, git = git_folds, diff = git_folds, fennel = {commentstring = ";; %s"}, sql = {wrap = true, commentstring = "-- %s", expandtab = true, shiftwidth = 4}, clojure = {expandtab = true, textwidth = 80}, kotlin = {commentstring = "// %s"}, just = {expandtab = true, shiftwidth = 4}, markdown = {spell = true, wrap = true, expandtab = false}}
-local _49_
+local _48_
 do
   local tmp_9_ = vim.tbl_keys(filetype_settings)
   table.insert(tmp_9_, "yaml.github-actions")
-  _49_ = tmp_9_
+  _48_ = tmp_9_
 end
-local function _50_(args)
+local function _49_(args)
   local ft = args.match
   local settings = (filetype_settings[ft] or filetype_settings[string.match(ft, "^([^.]+)")])
   if settings then
@@ -504,8 +500,8 @@ local function _50_(args)
     return nil
   end
 end
-vim.api.nvim_create_autocmd("FileType", {group = vim.api.nvim_create_augroup("filetypes", {}), pattern = _49_, callback = _50_})
-local function _52_(_path, bufnr)
+vim.api.nvim_create_autocmd("FileType", {group = vim.api.nvim_create_augroup("filetypes", {}), pattern = _48_, callback = _49_})
+local function _51_(_path, bufnr)
   local first_line = vim.api.nvim_buf_get_lines(bufnr, 0, 1, false)[1]
   if (first_line and string.match(first_line, "^#!.*%f[%w]bash%f[%W]")) then
     return "bash"
@@ -513,10 +509,10 @@ local function _52_(_path, bufnr)
     return nil
   end
 end
-vim.filetype.add({extension = {mdx = "markdown", star = "starlark", gotext = "gotmpl", gotmpl = "gotmpl", theme = "fish", ["code-workspace"] = "jsonc", sh = _52_}, filename = {[".ignore"] = "gitignore", [".dockerignore"] = "gitignore", ["buf.yaml"] = "buf-config", ["buf.gen.yaml"] = "buf-config", ["buf.policy.yaml"] = "buf-config", ["buf.lock"] = "buf-config", ["uv.lock"] = "toml", Tiltfile = "tiltfile", [".envrc"] = "bash", [".envrc.local"] = "bash", [".helmignore"] = "gitignore", ["Chart.lock"] = "yaml", ["manifest.lock"] = "json"}, pattern = {[".*/%.github/workflows/.*%.ya?ml"] = "yaml.github-actions", [".*%.go%.tpl"] = "gotmpl", [".*%.go%.tmpl"] = "gotmpl", [".*/charts/.*%.ya?ml%.tpl"] = "helm"}})
+vim.filetype.add({extension = {mdx = "markdown", star = "starlark", gotext = "gotmpl", gotmpl = "gotmpl", theme = "fish", ["code-workspace"] = "jsonc", sh = _51_}, filename = {[".ignore"] = "gitignore", [".dockerignore"] = "gitignore", ["buf.yaml"] = "buf-config", ["buf.gen.yaml"] = "buf-config", ["buf.policy.yaml"] = "buf-config", ["buf.lock"] = "buf-config", ["uv.lock"] = "toml", Tiltfile = "tiltfile", [".envrc"] = "bash", [".envrc.local"] = "bash", [".helmignore"] = "gitignore", ["Chart.lock"] = "yaml", ["manifest.lock"] = "json"}, pattern = {[".*/%.github/workflows/.*%.ya?ml"] = "yaml.github-actions", [".*%.go%.tpl"] = "gotmpl", [".*%.go%.tmpl"] = "gotmpl", [".*/charts/.*%.ya?ml%.tpl"] = "helm"}})
 do
   local host_langs = {html = "html", xml = "xml", svg = "xml"}
-  local function _54_(_, _0, source, _1, metadata)
+  local function _53_(_, _0, source, _1, metadata)
     if (type(source) == "number") then
       local name = vim.api.nvim_buf_get_name(source)
       metadata["injection.language"] = host_langs[(name:match("%.(%w+)$") or "")]
@@ -525,11 +521,11 @@ do
       return nil
     end
   end
-  vim.treesitter.query.add_directive("set-gotmpl-host-lang!", _54_, {force = true})
+  vim.treesitter.query.add_directive("set-gotmpl-host-lang!", _53_, {force = true})
 end
 do
   local template_dir = vim.fs.joinpath(vim.fn.stdpath("config"), "templates")
-  local function _56_(args)
+  local function _55_(args)
     local fname = vim.fs.basename(args.file)
     local ext = vim.fn.fnamemodify(args.file, ":e")
     local ft = vim.bo[args.buf].filetype
@@ -551,73 +547,73 @@ do
     end
     return nil
   end
-  vim.api.nvim_create_autocmd("BufNewFile", {group = vim.api.nvim_create_augroup("templates", {}), pattern = "*", callback = _56_})
+  vim.api.nvim_create_autocmd("BufNewFile", {group = vim.api.nvim_create_augroup("templates", {}), pattern = "*", callback = _55_})
 end
 map("n", "<leader>du", vim.pack.update, {desc = "Update plugins"})
-local function _59_()
+local function _58_()
   return vim.cmd({cmd = "Mason"})
 end
-map("n", "<leader>ma", _59_, {desc = ":Mason"})
-local function _60_()
+map("n", "<leader>ma", _58_, {desc = ":Mason"})
+local function _59_()
   return vim.cmd({cmd = "checkhealth"})
 end
-map("n", "<leader>ch", _60_, {desc = ":checkhealth"})
+map("n", "<leader>ch", _59_, {desc = ":checkhealth"})
 map("n", ";", ":", {desc = "Enter command mode"})
-local function _61_()
+local function _60_()
   return vim.cmd({cmd = "Git", mods = {vertical = true}})
 end
-map("n", "<leader>gs", _61_, {desc = "Open :Git in a vertical split"})
-local function _62_()
+map("n", "<leader>gs", _60_, {desc = "Open :Git in a vertical split"})
+local function _61_()
   return vim.cmd({cmd = "Gwrite"})
 end
-map("n", "<leader>gw", _62_, {desc = ":Gwrite"})
-local function _63_()
+map("n", "<leader>gw", _61_, {desc = ":Gwrite"})
+local function _62_()
   return vim.cmd({cmd = "Git", args = {"commit"}})
 end
-map("n", "<leader>gc", _63_, {desc = ":Git commit"})
-local function _64_()
+map("n", "<leader>gc", _62_, {desc = ":Git commit"})
+local function _63_()
   return vim.cmd({cmd = "Git", args = {"push"}})
 end
-map("n", "<leader>gp", _64_, {desc = ":Git push"})
-local function _65_()
+map("n", "<leader>gp", _63_, {desc = ":Git push"})
+local function _64_()
   return vim.cmd({cmd = "Git", args = {"blame"}})
 end
-map("n", "<leader>gb", _65_, {desc = ":Git blame"})
-local function _66_()
+map("n", "<leader>gb", _64_, {desc = ":Git blame"})
+local function _65_()
   if (vim.v.count ~= 0) then
     return "j"
   else
     return "gj"
   end
 end
-map({"n", "v"}, "j", _66_, {expr = true, desc = "Down by visual line (gj when no count)"})
-local function _68_()
+map({"n", "v"}, "j", _65_, {expr = true, desc = "Down by visual line (gj when no count)"})
+local function _67_()
   if (vim.v.count ~= 0) then
     return "k"
   else
     return "gk"
   end
 end
-map({"n", "v"}, "k", _68_, {expr = true, desc = "Up by visual line (gk when no count)"})
+map({"n", "v"}, "k", _67_, {expr = true, desc = "Up by visual line (gk when no count)"})
 map({"n", "v"}, "<tab>", "%", {remap = true, desc = "Navigate between matching brackets"})
-for keymap, file in pairs({["<leader>ef"] = "$HOME/.config/fish/config.fish", ["<leader>egi"] = "$HOME/.config/git/config", ["<leader>ego"] = "$HOME/.config/ghostty/config", ["<leader>ev"] = "$HOME/.config/nvim/init.fnl"}) do
-  local function _70_()
+for keymap, file in pairs({["<leader>ef"] = "$HOME/.config/fish/config.fish", ["<leader>egi"] = "$HOME/.config/git/config", ["<leader>ev"] = "$HOME/.config/nvim/init.fnl"}) do
+  local function _69_()
     return vim.cmd({cmd = "edit", args = {file}})
   end
-  map("n", keymap, _70_, {desc = (":edit " .. file)})
+  map("n", keymap, _69_, {desc = (":edit " .. file)})
 end
-local function _71_()
+local function _70_()
   return vim.cmd({cmd = "write"})
 end
-map("n", "<leader>w", _71_, {desc = ":write the buffer to the file"})
-local function _72_()
+map("n", "<leader>w", _70_, {desc = ":write the buffer to the file"})
+local function _71_()
   return vim.cmd({cmd = "split"})
 end
-map("n", "<leader>ss", _72_, {desc = "Create a horizontal split"})
-local function _73_()
+map("n", "<leader>ss", _71_, {desc = "Create a horizontal split"})
+local function _72_()
   return vim.cmd({cmd = "vsplit"})
 end
-map("n", "<leader>vs", _73_, {desc = "Create a vertical split"})
+map("n", "<leader>vs", _72_, {desc = "Create a vertical split"})
 map("n", "0", "^", {desc = "Go to first non-whitespace character"})
 map("n", "^", "0", {desc = "Go to first column in the line"})
 map("n", "<C-d>", "<C-d>zz", {desc = "Half-page down, recentered"})
@@ -629,25 +625,25 @@ map("n", "C", "\"_C", {desc = "Change to end of line, black-hole register"})
 map("n", "J", "mzJ`z", {desc = "Join lines, keep cursor position"})
 map("x", "<", "<gv", {desc = "Indent left, keep selection"})
 map("x", ">", ">gv", {desc = "Indent right, keep selection"})
-local function _74_()
+local function _73_()
   return vim.show_pos()
 end
-map("n", "<leader>i", _74_, {desc = "Inspect position (treesitter/syntax)"})
+map("n", "<leader>i", _73_, {desc = "Inspect position (treesitter/syntax)"})
 map("i", "<c-k>", "<esc>", {desc = "Escape insert mode"})
 map("c", "<c-k>", "<c-c>", {desc = "Cancel cmdline"})
 map("t", "<c-k>", "<c-\\><c-n>", {desc = "Exit terminal mode"})
-local function _75_()
+local function _74_()
   return vim.cmd({cmd = "tabnew"})
 end
-map("n", "<leader>tn", _75_, {desc = "Create a new tab"})
-local function _76_()
+map("n", "<leader>tn", _74_, {desc = "Create a new tab"})
+local function _75_()
   return vim.cmd({cmd = "tabnext"})
 end
-map("n", "]r", _76_, {desc = "Go to next tab"})
-local function _77_()
+map("n", "]r", _75_, {desc = "Go to next tab"})
+local function _76_()
   return vim.cmd({cmd = "tabprev"})
 end
-map("n", "[r", _77_, {desc = "Go to prev tab"})
+map("n", "[r", _76_, {desc = "Go to prev tab"})
 vim.diagnostic.config({signs = {text = {[vim.diagnostic.severity.ERROR] = "\195\151", [vim.diagnostic.severity.WARN] = "!", [vim.diagnostic.severity.INFO] = "\226\156\179\239\184\142", [vim.diagnostic.severity.HINT] = "?"}}, virtual_lines = true, underline = true, severity_sort = true, float = {border = "single", source = true, focusable = false}, virtual_text = false})
 local organize_imports_on_save = {gopls = true, buf_ls = true, tsc = true, ruff = true, biome = true}
 local function organize_imports(client, buf)
@@ -655,37 +651,37 @@ local function organize_imports(client, buf)
     local params = vim.lsp.util.make_range_params(0, client.offset_encoding)
     params.context = {only = {"source.organizeImports"}, diagnostics = {}}
     local res = client:request_sync("textDocument/codeAction", params, 3000, buf)
-    local _79_
+    local _78_
     do
-      local t_78_ = res
-      if (nil ~= t_78_) then
-        t_78_ = t_78_.result
+      local t_77_ = res
+      if (nil ~= t_77_) then
+        t_77_ = t_77_.result
       else
       end
-      _79_ = t_78_
+      _78_ = t_77_
     end
-    for _, action in ipairs((_79_ or {})) do
+    for _, action in ipairs((_78_ or {})) do
       local action0
       if (not action.edit and client:supports_method("codeAction/resolve")) then
-        local t_81_ = client:request_sync("codeAction/resolve", action, 3000, buf)
-        if (nil ~= t_81_) then
-          t_81_ = t_81_.result
+        local t_80_ = client:request_sync("codeAction/resolve", action, 3000, buf)
+        if (nil ~= t_80_) then
+          t_80_ = t_80_.result
         else
         end
-        action0 = t_81_
+        action0 = t_80_
       else
         action0 = action
       end
-      local _85_
+      local _84_
       do
-        local t_84_ = action0
-        if (nil ~= t_84_) then
-          t_84_ = t_84_.edit
+        local t_83_ = action0
+        if (nil ~= t_83_) then
+          t_83_ = t_83_.edit
         else
         end
-        _85_ = t_84_
+        _84_ = t_83_
       end
-      if _85_ then
+      if _84_ then
         vim.lsp.util.apply_workspace_edit(action0.edit, client.offset_encoding)
       else
       end
@@ -695,25 +691,25 @@ local function organize_imports(client, buf)
     return nil
   end
 end
-local function lsp_attach(_89_)
-  local buf = _89_.buf
-  local _arg_90_ = _89_.data
-  local client_id = _arg_90_.client_id
+local function lsp_attach(_88_)
+  local buf = _88_.buf
+  local _arg_89_ = _88_.data
+  local client_id = _arg_89_.client_id
   local client = vim.lsp.get_client_by_id(client_id)
   if client:supports_method("textDocument/codeAction") then
-    local function _91_()
+    local function _90_()
       return vim.lsp.buf.code_action({context = {only = {"source.organizeImports"}}, apply = true})
     end
-    map("n", "gro", _91_, {buf = buf, desc = "Organize Imports"})
+    map("n", "gro", _90_, {buf = buf, desc = "Organize Imports"})
   else
   end
   if organize_imports_on_save[client.name] then
     local group = vim.api.nvim_create_augroup(("organize-imports-" .. client.name), {clear = false})
     vim.api.nvim_clear_autocmds({group = group, buf = buf})
-    local function _93_()
+    local function _92_()
       return organize_imports(client, buf)
     end
-    vim.api.nvim_create_autocmd("BufWritePre", {group = group, buf = buf, callback = _93_})
+    vim.api.nvim_create_autocmd("BufWritePre", {group = group, buf = buf, callback = _92_})
   else
   end
   if client:supports_method("textDocument/inlayHint") then
@@ -744,7 +740,7 @@ end
 vim.api.nvim_create_autocmd("LspAttach", {group = vim.api.nvim_create_augroup("lsp-attach", {}), callback = lsp_attach})
 local schemastore = require("schemastore")
 local function venv_cmd(name)
-  local function _100_(dispatchers, config)
+  local function _99_(dispatchers, config)
     local venv_bin = (config.root_dir and (config.root_dir .. "/.venv/bin/" .. name))
     local bin
     if (venv_bin and vim.uv.fs_stat(venv_bin)) then
@@ -754,11 +750,11 @@ local function venv_cmd(name)
     end
     return vim.lsp.rpc.start({bin, "server"}, dispatchers)
   end
-  return _100_
+  return _99_
 end
 local function tsqueryrc_settings()
-  local _let_102_ = vim.pack.get({"nvim-treesitter"}, {info = false})
-  local pack = _let_102_[1]
+  local _let_101_ = vim.pack.get({"nvim-treesitter"}, {info = false})
+  local pack = _let_101_[1]
   local path = (pack.path .. "/.tsqueryrc.json")
   if vim.uv.fs_stat(path) then
     return vim.fn.json_decode(vim.fn.readfile(path))
@@ -768,7 +764,7 @@ local function tsqueryrc_settings()
 end
 local default_servers = {"bashls", "biome", "buf_ls", "clojure_lsp", "csskit", "docker_language_server", "fennel_ls", "helm_ls", "janet_lsp", "just", "postgres_lsp", "rumdl", "rust_analyzer", "tilt_ls", "tombi"}
 local server_settings
-local function _104_(buf, on_dir)
+local function _103_(buf, on_dir)
   local root = vim.fs.root(buf, {".golangci.yml", ".golangci.yaml", ".golangci.toml", ".golangci.json"})
   if (root and (1 == vim.fn.executable("golangci-lint"))) then
     return on_dir(root)
@@ -776,12 +772,12 @@ local function _104_(buf, on_dir)
     return nil
   end
 end
-local function _106_(client)
+local function _105_(client)
   client.server_capabilities.documentFormattingProvider = false
   client.server_capabilities.documentRangeFormattingProvider = false
   return nil
 end
-server_settings = {gopls = {cmd = {"gopls", "-remote=auto"}, settings = {gopls = {semanticTokenTypes = {keyword = false, string = false}, hints = {constantValues = true, ignoredError = true}, vulncheck = "Imports"}}}, jsonls = {settings = {json = {schemas = schemastore.json.schemas(), validate = {enable = true}}}, filetypes = {"json", "jsonc", "json5"}}, yamlls = {settings = {yaml = {schemas = schemastore.yaml.schemas(), schemaStore = {url = "", enable = false}}}}, fish_lsp = {cmd_env = {MANPAGER = "cat"}}, golangci_lint_ls = {root_dir = _104_}, ruff = {cmd = venv_cmd("ruff")}, lua_ls = {settings = {Lua = {runtime = {version = "LuaJIT"}, workspace = {library = {vim.env.VIMRUNTIME}, checkThirdParty = false}}}}, ty = {cmd = venv_cmd("ty")}, tsc = {on_init = _106_}, ts_query_ls = {settings = tsqueryrc_settings()}, gh_actions_ls = {filetypes = {"yaml.github-actions"}}, cells = {cmd = {"cells", "serve"}, filetypes = {"cel"}}, shuck = {cmd = {"shuck", "server"}, filetypes = {"sh", "bash", "zsh"}, root_markers = {".shuck.toml", "shuck.toml", ".git"}}, zizmor = {filetypes = {"yaml", "yaml.github-actions"}}, syntaqlite = {cmd = {"syntaqlite", "lsp"}, filetypes = {"sql"}, root_markers = {"syntaqlite.toml", ".git"}}}
+server_settings = {gopls = {cmd = {"gopls", "-remote=auto"}, settings = {gopls = {semanticTokenTypes = {keyword = false, string = false}, hints = {constantValues = true, ignoredError = true}, vulncheck = "Imports"}}}, jsonls = {settings = {json = {schemas = schemastore.json.schemas(), validate = {enable = true}}}, filetypes = {"json", "jsonc", "json5"}}, yamlls = {settings = {yaml = {schemas = schemastore.yaml.schemas(), schemaStore = {url = "", enable = false}}}}, fish_lsp = {cmd_env = {MANPAGER = "cat"}}, golangci_lint_ls = {root_dir = _103_}, ruff = {cmd = venv_cmd("ruff")}, lua_ls = {settings = {Lua = {runtime = {version = "LuaJIT"}, workspace = {library = {vim.env.VIMRUNTIME}, checkThirdParty = false}}}}, ty = {cmd = venv_cmd("ty")}, tsc = {on_init = _105_}, ts_query_ls = {settings = tsqueryrc_settings()}, gh_actions_ls = {filetypes = {"yaml.github-actions"}}, cells = {cmd = {"cells", "serve"}, filetypes = {"cel"}}, shuck = {cmd = {"shuck", "server"}, filetypes = {"sh", "bash", "zsh"}, root_markers = {".shuck.toml", "shuck.toml", ".git"}}, zizmor = {filetypes = {"yaml", "yaml.github-actions"}}, syntaqlite = {cmd = {"syntaqlite", "lsp"}, filetypes = {"sql"}, root_markers = {"syntaqlite.toml", ".git"}}}
 vim.lsp.config("*", {root_markers = {".git"}})
 for server, settings in pairs(server_settings) do
   vim.lsp.config(server, settings)

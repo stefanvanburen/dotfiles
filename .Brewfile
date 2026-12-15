@@ -47,9 +47,6 @@ brew "uv"
 # Download podcasts/videos - used by overcast_add.
 brew "yt-dlp"
 
-# terminal
-cask "ghostty"
-
 # [homebrew's bundle docs][^1] designates the example Brewfile as `ruby` in the markdown.
 # [^1]: https://github.com/Homebrew/brew/blob/544728fd33f0a22ed2b934bfd75b7f6612115e8d/docs/Brew-Bundle-and-Brewfile.md#L61
 # vim: set filetype=ruby:

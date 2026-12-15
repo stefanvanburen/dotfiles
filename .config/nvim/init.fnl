@@ -100,14 +100,7 @@
                                                        (= ev.data.kind :update))
                                               (when (not ev.data.active)
                                                 (vim.cmd.packadd pkg))
-                                              (vim.cmd {: cmd})))
-                                          (when (and (= ev.data.spec.name
-                                                        :tree-sitter-ghostty)
-                                                     (not= ev.data.kind :delete))
-                                            (: (vim.system [:make
-                                                            :nvim_install]
-                                                           {:cwd ev.data.path})
-                                               :wait)))})
+                                              (vim.cmd {: cmd}))))})
 
 (vim.pack.add ["https://github.com/nvim-mini/mini.nvim"
                ;; snippets
@@ -139,7 +132,6 @@
                "https://github.com/mason-org/mason-lspconfig.nvim"
                "https://github.com/nvim-treesitter/nvim-treesitter"
                "https://github.com/nvim-treesitter/nvim-treesitter-context"
-               "https://github.com/bezhermoso/tree-sitter-ghostty"
                "https://github.com/julienvincent/nvim-paredit"
                ;; Colorschemes
                "https://github.com/stefanvanburen/rams"
@@ -318,7 +310,7 @@
   ;; guibg via OSC 11, which is also how Nvim *asks* the terminal whether it
   ;; is light or dark. The query then just returns the color we set, so
   ;; 'background' never flips and an OS theme switch can't reach a running
-  ;; instance. Matching Ghostty's padding isn't worth losing that.
+  ;; instance. Matching the terminal's padding isn't worth losing that.
   (mini-misc.setup_restore_cursor)
   ;; Defaults to the nearest `.git` or `Makefile`, so cwd follows the repo (or
   ;; worktree — .git is a file there, which vim.fs.find still matches).
@@ -770,8 +762,8 @@
 ;; The mini.hues colorschemes read 'background' once, when their colors file is
 ;; sourced, so they don't follow a later flip on their own. Nvim does update
 ;; 'background' by itself when the terminal sends a theme update notification
-;; (DEC mode 2031, which Ghostty supports), so re-sourcing on that change is
-;; what makes an OS light/dark switch reach an already-running instance.
+;; (DEC mode 2031), so re-sourcing on that change is what makes an OS
+;; light/dark switch reach an already-running instance.
 ;; `nested` matters: without it the re-source clears every highlight group
 ;; without firing ColorScheme, so anything deriving colors on that event
 ;; (diffs.nvim, for one) never re-runs and is left cleared.
@@ -1035,7 +1027,6 @@
 ;; edit config files
 (each [keymap file (pairs {:<leader>ef :$HOME/.config/fish/config.fish
                            :<leader>egi :$HOME/.config/git/config
-                           :<leader>ego :$HOME/.config/ghostty/config
                            :<leader>ev :$HOME/.config/nvim/init.fnl})]
   (map :n keymap #(vim.cmd {:cmd :edit :args [file]})
        {:desc (.. ":edit " file)}))
