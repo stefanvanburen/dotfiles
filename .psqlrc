@@ -16,9 +16,9 @@
 -- https://www.postgresql.org/docs/current/app-psql.html#APP-PSQL-VARIABLES-ECHO-HIDDEN
 \set ECHO_HIDDEN on
 
--- Create a prompt with host, database name, date, and time
+-- Create a prompt with host, database name, date, time, and transaction status
 -- https://www.postgresql.org/docs/current/app-psql.html#APP-PSQL-PROMPTING
-\set PROMPT1 '%m@%/ %`date "+%Y-%m-%d %H:%M:%S"` $ '
+\set PROMPT1 '%m@%/ %`date "+%Y-%m-%d %H:%M:%S"` %R%x%# '
 
 -- Complete keywords to UPPERCASE.
 -- https://www.postgresql.org/docs/current/app-psql.html#APP-PSQL-VARIABLES-COMP-KEYWORD-CASE
@@ -36,6 +36,10 @@
 -- https://www.postgresql.org/docs/current/app-psql.html#APP-PSQL-VARIABLES-HISTCONTROL
 \set HISTCONTROL ignoredups
 
+-- Keep a separate command history for each database.
+-- https://www.postgresql.org/docs/current/app-psql.html#APP-PSQL-VARIABLES-HISTFILE
+\set HISTFILE ~/.psql_history-:DBNAME
+
 -- Saved admin queries, invoked as `:name` at the prompt.
 -- These read only standard pg_stat* / pg_catalog views, so they work on any database.
 -- (\set values must be a single line, so the SQL can't be wrapped.)
@@ -50,4 +54,4 @@
 \set unused_indexes 'SELECT schemaname || ''.'' || relname AS table, indexrelname AS index, pg_size_pretty(pg_relation_size(i.indexrelid)) AS index_size, idx_scan AS index_scans FROM pg_stat_user_indexes ui JOIN pg_index i ON ui.indexrelid = i.indexrelid WHERE NOT indisunique AND idx_scan < 50 AND pg_relation_size(relid) > 5 * 8192 ORDER BY pg_relation_size(i.indexrelid) / nullif(idx_scan, 0) DESC NULLS FIRST, pg_relation_size(i.indexrelid) DESC;'
 
 -- :table_sizes — user tables by total on-disk size (heap + indexes + TOAST), largest first.
-\set table_sizes 'SELECT c.relname AS name, pg_size_pretty(pg_table_size(c.oid)) AS heap, pg_size_pretty(pg_total_relation_size(c.oid)) AS total FROM pg_class c LEFT JOIN pg_namespace n ON (n.oid = c.relnamespace) WHERE n.nspname NOT IN (''pg_catalog'', ''information_schema'') AND n.nspname !~ ''^pg_toast'' AND c.relkind = ''r'' ORDER BY pg_total_relation_size(c.oid) DESC;'
+\set table_sizes 'SELECT c.relname AS name, pg_size_pretty(pg_table_size(c.oid)) AS "table", pg_size_pretty(pg_total_relation_size(c.oid)) AS total FROM pg_class c LEFT JOIN pg_namespace n ON (n.oid = c.relnamespace) WHERE n.nspname NOT IN (''pg_catalog'', ''information_schema'') AND n.nspname !~ ''^pg_toast'' AND c.relkind = ''r'' ORDER BY pg_total_relation_size(c.oid) DESC;'
