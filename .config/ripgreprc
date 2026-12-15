@@ -9,16 +9,8 @@
 
 # Search hidden files
 --hidden
-# exclude .git/*
---glob=!.git/*
-
-# proto: shorter version of `--type protobuf`
---type-add
-proto:*.proto
-
-# fennel
---type-add
-fennel:*.fnl
+# exclude .git directories, nested ones included
+--glob=!.git/
 
 # just (justfile + *.just modules)
 --type-add
