@@ -90,6 +90,11 @@
                   ;; Don't warn when hunks have too many lines to highlight.
                   :highlights {:warn_max_lines false}})
 
+;; diffs-collection.nvim components: :Diff, :Review, and conflict handling.
+(set vim.g.diffs_diff {})
+(set vim.g.diffs_review {})
+(set vim.g.diffs_conflict {})
+
 (vim.api.nvim_create_autocmd :PackChanged
                              {:group (vim.api.nvim_create_augroup :pack-changed
                                                                   {})
@@ -116,6 +121,7 @@
                "https://git.sr.ht/~willdurand/srht.vim"
                "https://git.sr.ht/~mellow/supplement.nvim"
                "https://github.com/barrettruth/diffs.nvim"
+               "https://github.com/barrettruth/diffs-collection.nvim"
                "https://github.com/tpope/vim-dispatch"
                ;; dadbod's interactive :DB uses dispatch's :Start when present
                "https://github.com/tpope/vim-dadbod"
