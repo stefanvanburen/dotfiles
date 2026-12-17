@@ -152,7 +152,9 @@
 (let [mini-basics (require :mini.basics)]
   (mini-basics.setup {;; mappings override the default g0 and <C-S> from :h lsp-defaults
                       ;; for now, skip them.
-                      :mappings {:basic false}}))
+                      ;; search: `*`/`#` don't move the cursor; `n`/`N` open
+                      ;; only the folds they need.
+                      :mappings {:basic false :search true}}))
 
 ;; <leader> mappings shouldn't be set up until now.
 (local map vim.keymap.set)
