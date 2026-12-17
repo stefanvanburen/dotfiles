@@ -945,6 +945,7 @@
                               :.envrc.local :bash
                               :.helmignore :gitignore
                               :Chart.lock :yaml
+                              :.psqlrc :sql
                               ;; flox
                               :manifest.lock :json}
                    :pattern {".*/%.github/workflows/.*%.ya?ml" :yaml.github-actions
@@ -953,7 +954,9 @@
                              ".*%.go%.tmpl" :gotmpl
                              ;; Helm-templated yaml outside templates/. Scoped
                              ;; to charts because Terraform also uses *.yaml.tpl.
-                             ".*/charts/.*%.ya?ml%.tpl" :helm}})
+                             ".*/charts/.*%.ya?ml%.tpl" :helm
+                             ".*/git/message" :gitcommit
+                             ".*/newsboat/config" :conf}})
 
 ;; Names the language a gotmpl buffer's text renders to, from its file
 ;; extension, for after/queries/gotmpl/injections.scm: a Hugo layout ending in
