@@ -5,3 +5,5 @@
 /.config/git/message linguist-language=commit
 /.config/git/ignore linguist-language=gitignore
 /.ssh/config linguist-language=SSH-Config
+/.psqlrc linguist-language=SQL
+/.config/fish/themes/*.theme linguist-language=fish
