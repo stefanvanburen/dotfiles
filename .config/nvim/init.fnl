@@ -909,6 +909,29 @@
                                                                                value
                                                                                {:scope :local})))))})
 
+;; nvim's markdown ftplugin sources ftplugin/html.vim, which adds `<:>` to
+;; 'matchpairs' and b:match_words. vim-matchup then treats the `>` and `<`
+;; starting each line of an HTTP transcript as a bracket and searches up to
+;; 400 lines for its partner on every cursor move. HTML tags still match
+;; through the remaining b:match_words entries. vim-matchup builds its
+;; delimiter lists on its own (earlier) FileType autocmd, so rebuild them.
+(vim.api.nvim_create_autocmd :FileType
+                             {:group (vim.api.nvim_create_augroup :markdown-angle-brackets
+                                                                  {})
+                              :pattern :markdown
+                              :callback (fn []
+                                          (vim.opt_local.matchpairs:remove "<:>")
+                                          (when vim.b.match_words
+                                            (set vim.b.match_words
+                                                 (pick-values 1
+                                                              (string.gsub vim.b.match_words
+                                                                           "<:>,"
+                                                                           "" 1))))
+                                          (when (= 1
+                                                   (vim.fn.exists "*matchup#loader#init_buffer"))
+                                            ((. vim.fn
+                                                "matchup#loader#init_buffer"))))})
+
 (vim.filetype.add {:extension {:mdx :markdown
                                :star :starlark
                                :gotext :gotmpl
