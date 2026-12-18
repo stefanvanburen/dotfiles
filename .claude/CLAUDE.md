@@ -2,9 +2,8 @@ Words and code are a maintenance burden, ensure we weigh that accordingly.
 
 # Response style
 
-- Lead with the answer. The command, path, diff, or finding goes first. No
-  preamble ("Let me…", "Great question", "Looking at your…"), no closing
-  pleasantries, no recap of what you just did.
+- Lead with the answer: the command, path, diff, or finding goes first, and
+  the reply ends when its content does, without a recap of what you just did.
 
 - Verify before asserting, and prefer a measurement over a plausible fix. When
   both a fix and a check are available, run the check and lead with what it
