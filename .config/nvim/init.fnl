@@ -61,6 +61,9 @@
             :formatoptions :tcqjronp1l
             ;; Treat camelCase word parts as separate words
             :spelloptions :camel
+            ;; zg adds to the untracked local word list, 2zg to the tracked one.
+            :spellfile [(.. (vim.fn.stdpath :data) :/site/spell/en.utf-8.add)
+                        (.. (vim.fn.stdpath :config) :/spell/en.utf-8.add)]
             ;; Allow going past the end of the line in blockwise mode
             :virtualedit :block
             ;; Treat dash as `word` textobject part
