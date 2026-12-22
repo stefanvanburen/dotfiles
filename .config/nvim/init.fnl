@@ -961,8 +961,11 @@
   (vim.api.nvim_create_autocmd [:BufWinEnter :InsertLeave :TextChanged]
                                {:group (vim.api.nvim_create_augroup :mermaid {})
                                 :callback (fn [{: buf}]
-                                            (when (= (. vim.bo buf :filetype)
-                                                     :markdown)
+                                            (when (and (= (. vim.bo buf
+                                                             :filetype)
+                                                          :markdown)
+                                                       (= 1
+                                                          (vim.fn.executable :termaid)))
                                               (render buf)))}))
 
 ;; nvim's markdown ftplugin sources ftplugin/html.vim, which adds `<:>` to

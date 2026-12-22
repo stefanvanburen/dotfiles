@@ -551,7 +551,7 @@ do
   end
   local function _58_(_57_)
     local buf = _57_.buf
-    if (vim.bo[buf].filetype == "markdown") then
+    if ((vim.bo[buf].filetype == "markdown") and (1 == vim.fn.executable("termaid"))) then
       return render(buf)
     else
       return nil
