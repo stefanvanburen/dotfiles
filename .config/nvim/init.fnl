@@ -934,39 +934,45 @@
   (fn render [buf]
     (vim.api.nvim_buf_clear_namespace buf ns 0 -1)
     (let [root (: (. (: (vim.treesitter.get_parser buf :markdown) :parse) 1)
-                  :root)]
-      (each [id node (query:iter_captures root buf)]
-        (when (= (. query.captures id) :body)
-          (let [(first _ last _) (node:range)
-                result (: (vim.system [:termaid
-                                       :--width
-                                       (tostring (- (vim.api.nvim_win_get_width 0)
-                                                    8))]
-                                      {:stdin (vim.treesitter.get_node_text node
-                                                                            buf)
-                                       :text true})
-                          :wait)]
-            (when (= result.code 0)
-              (vim.api.nvim_buf_set_extmark buf ns first 0
-                                            {:end_row (- last 1)
-                                             :conceal_lines ""})
-              (vim.api.nvim_buf_set_extmark buf ns (+ last 1) 0
-                                            {:strict false
-                                             :virt_lines_above true
-                                             :virt_lines (icollect [_ line (ipairs (vim.split result.stdout
-                                                                                              "\n"
-                                                                                              {:trimempty true}))]
-                                                           [[line :Normal]])})))))))
+                  :root)
+          width (tostring (- (vim.api.nvim_win_get_width 0) 8))
+          ;; Start every diagram before waiting for any, as each takes a while.
+          diagrams (icollect [id node (query:iter_captures root buf)]
+                     (when (= (. query.captures id) :body)
+                       {: node
+                        :process (vim.system [:termaid :--width width]
+                                             {:stdin (vim.treesitter.get_node_text node
+                                                                                   buf)
+                                              :text true})}))]
+      (each [_ {: node : process} (ipairs diagrams)]
+        (let [(first _ last _) (node:range)
+              result (process:wait)]
+          (when (= result.code 0)
+            (vim.api.nvim_buf_set_extmark buf ns first 0
+                                          {:end_row (- last 1)
+                                           :conceal_lines ""})
+            (vim.api.nvim_buf_set_extmark buf ns (+ last 1) 0
+                                          {:strict false
+                                           :virt_lines_above true
+                                           :virt_lines (icollect [_ line (ipairs (vim.split result.stdout
+                                                                                            "\n"
+                                                                                            {:trimempty true}))]
+                                                         [[line :Normal]])}))))))
 
-  (vim.api.nvim_create_autocmd [:BufWinEnter :InsertLeave :TextChanged]
-                               {:group (vim.api.nvim_create_augroup :mermaid {})
-                                :callback (fn [{: buf}]
-                                            (when (and (= (. vim.bo buf
-                                                             :filetype)
-                                                          :markdown)
-                                                       (= 1
-                                                          (vim.fn.executable :termaid)))
-                                              (render buf)))}))
+  (fn refresh [buf]
+    (when (and (= (. vim.bo buf :filetype) :markdown)
+               (= 1 (vim.fn.executable :termaid)))
+      (render buf)))
+
+  (let [group (vim.api.nvim_create_augroup :mermaid {})]
+    (vim.api.nvim_create_autocmd [:BufWinEnter :InsertLeave :TextChanged]
+                                 {: group
+                                  :callback (fn [{: buf}] (refresh buf))})
+    (vim.api.nvim_create_autocmd :WinResized
+                                 {: group
+                                  :callback #(each [_ win (ipairs vim.v.event.windows)]
+                                               (vim.api.nvim_win_call win
+                                                                      #(refresh (vim.api.nvim_win_get_buf win))))})))
 
 ;; nvim's markdown ftplugin sources ftplugin/html.vim, which adds `<:>` to
 ;; 'matchpairs' and b:match_words. vim-matchup then treats the `>` and `<`
