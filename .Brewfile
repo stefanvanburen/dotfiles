@@ -1,54 +1,33 @@
-# These formula are the absolute base for my macOS environment.
+# The base of my macOS environment, installed by `just brew-bundle`.
 
-# Per-directory environments - hooked in fish, configured in ~/.config/direnv/direnv.toml.
-brew "direnv"
-# Set default apps for URL schemes and file types - used by `just macos-default-apps`.
-brew "duti"
-# Find files - used by `fzf` in fish.
-brew "fd"
-# Audio extraction for yt-dlp - used by overcast_add.
-brew "ffmpeg"
-# Check .fnl formatting - used by prek (`just fnlfmt-check`).
-brew "fnlfmt"
-# My default shell
-brew "fish"
-# Fuzzy finding, for fish.
-brew "fzf"
-# Interacting with GitHub via the CLI - configured in ~/.config/gh/config.yml.
-brew "gh"
-# VCS - configured in ~/.config/git/config and ~/.config/git/ignore.
-brew "git"
-# Latest version of go - for tool binaries
-brew "go"
-# JSON from the command line - used by feedbin_add.
-brew "jo"
-# JSON on the command line - used by feedbin_mute.
-brew "jq"
-# jumping around - bound to `z` in fish.
-brew "jump"
-# project-specific commands - abbreviated to `j` in fish.
-brew "just"
-# $EDITOR
-brew "neovim"
-# RSS reader - configured in ~/.config/newsboat/config.
-brew "newsboat"
-# Git hook runner - configured in ~/prek.toml.
-brew "prek"
-# better searching - configured in ~/.config/ripgreprc.
-brew "ripgrep"
-# Markdown linter - used by prek (`just markdown-check`), configured in ~/.rumdl.toml.
-brew "rumdl"
-# Render Mermaid diagrams in the terminal - used by Claude Code (~/.claude/CLAUDE.md).
-brew "termaid"
-# Needed by neovim-treesitter to install certain parsers
-brew "tree-sitter-cli"
-# install and run python tools (that aren't available in homebrew)
-brew "uv"
-# Download podcasts/videos - used by overcast_add.
-brew "yt-dlp"
+brew "direnv" # per-directory environments, hooked in fish, configured in ~/.config/direnv/direnv.toml
+brew "duti" # default apps, for `just macos-default-apps`
+brew "fd" # file finder, for fzf in fish
+brew "ffmpeg" # audio extraction, for yt-dlp in overcast_add
+brew "fish" # login shell
+brew "fnlfmt" # Fennel formatter, for prek and nvim
+brew "fzf" # fuzzy finder, hooked in fish
+brew "gh" # GitHub CLI, also git's credential helper, configured in ~/.config/gh/config.yml
+brew "git" # VCS, configured in ~/.config/git/config and ~/.config/git/ignore
+brew "go" # for `just go-tools`
+brew "jo" # JSON writer, for feedbin_add and feedbin_tag
+brew "jq" # JSON reader, for feedbin_mute and feedbin_tag
+brew "jump" # directory jumper, bound to `z` in fish
+brew "just" # command runner, abbreviated to `j` in fish
+brew "neovim" # $EDITOR
+brew "newsboat" # RSS reader, configured in ~/.config/newsboat/config
+brew "prek" # git hook runner, configured in ~/prek.toml
+brew "ripgrep" # search, also nvim's grepprg, configured in ~/.config/ripgreprc
+brew "rumdl" # Markdown linter, for prek and nvim, configured in ~/.rumdl.toml
+brew "termaid" # Mermaid in the terminal, for Claude Code (~/.claude/CLAUDE.md)
+brew "tree-sitter-cli" # builds parsers, for nvim-treesitter
+brew "uv" # Python tools, and the `uv run` scripts in ~/.local/bin
+brew "yt-dlp" # podcast/video downloader, for overcast_add
 
-# terminal - configured in ~/.config/rex/init.lua.
-cask "rex-app"
+uv "ruff" # Python linter and formatter, for prek
+uv "ty" # Python type checker, for prek
+
+cask "rex-app" # terminal, configured in ~/.config/rex/init.lua
 
 # [homebrew's bundle docs][^1] designates the example Brewfile as `ruby` in the markdown.
 # [^1]: https://github.com/Homebrew/brew/blob/544728fd33f0a22ed2b934bfd75b7f6612115e8d/docs/Brew-Bundle-and-Brewfile.md#L61
