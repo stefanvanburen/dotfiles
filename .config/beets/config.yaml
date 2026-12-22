@@ -1,20 +1,14 @@
 # configuration for https://beets.io
 # https://beets.readthedocs.io/en/stable/reference/config.html
 #
-# To install `beets` on macOS:
-#
-# $ brew install uv
-# $ uv tool install beets --with requests --with certifi --with bs4 --with pylast --with pillow
+# `beets`, its extra Python packages, and `mp3val` are installed from ~/.Brewfile.
 #
 # `pylast` is what lastgenre talks to Last.fm with. `pillow` is what resizes
 # cover art — without a local backend, embedart silently drops `maxwidth`.
 #
-# The badfiles plugin shells out to external binaries, not python modules:
-#
-# $ brew install mp3val
-#
+# The badfiles plugin shells out to external binaries, not python modules.
 # Without mp3val, `beet bad` reports "command not found" per mp3 and checks
-# nothing. ffmpeg is already installed for convert.
+# nothing.
 
 # Store music library in ~/Documents/music, which is on iCloud
 directory: ~/Documents/music
