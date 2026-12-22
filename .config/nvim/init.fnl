@@ -1362,6 +1362,14 @@
         :gh_actions_ls {:filetypes [:yaml.github-actions]}
         ;; https://github.com/stefanvanburen/cells
         :cells {:cmd [:cells :serve] :filetypes [:cel]}
+        ;; https://github.com/Latias94/merman/tree/main/crates/merman-lsp
+        ;; Its semantic tokens come from a tree-sitter parser too, and would
+        ;; cover the highlights from mine.
+        :merman {:cmd [:merman-lsp]
+                 :filetypes [:mermaid :markdown]
+                 :on_init (fn [client]
+                            (set client.server_capabilities.semanticTokensProvider
+                                 nil))}
         ;; https://ewhauser.github.io/shuck/docs/editors/
         :shuck {:cmd [:shuck :server]
                 :filetypes [:sh :bash :zsh]
