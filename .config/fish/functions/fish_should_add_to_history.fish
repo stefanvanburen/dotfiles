@@ -12,7 +12,7 @@ function fish_should_add_to_history --description 'Keeps secrets out of history'
     and return 1
 
     # Takes the secret as a literal argument; see feedbin_add, feedbin_mute.
-    string match --quiet --regex '(^|[;&|]\s*)security add-generic-password' -- $cmdline
+    string match --quiet '*security add-generic-password*' -- $cmdline
     and return 1
 
     return 0
