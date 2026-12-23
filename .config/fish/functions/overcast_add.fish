@@ -13,6 +13,11 @@
 # Password is stored in the macOS login keychain. To set it up once:
 #   security add-generic-password -a stefan@vanburen.xyz -s overcast.fm -w 'YOUR_PASSWORD'
 function overcast_add --description 'Uploads audio files to Overcast.'
+    if test (count $argv) -eq 0
+        echo "Usage: overcast_add <file or url>..." >&2
+        return 1
+    end
+
     set --local user stefan@vanburen.xyz
     set --local pass (security find-generic-password -s overcast.fm -w)
     set --local cookies (mktemp)

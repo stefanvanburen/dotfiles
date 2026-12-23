@@ -90,7 +90,7 @@ function machine-report -d 'TR-100 machine report'
         end
     end
     set -a net_dns_ip $net_dns_v6
-    set net_dns_ip $net_dns_ip[1..(math "min(3, "(count $net_dns_ip)")")]
+    set net_dns_ip $net_dns_ip[1..3]
 
     # -- CPU ----------------------------------------------------------------
     set -l cpu_model (sysctl -n machdep.cpu.brand_string)
@@ -194,8 +194,10 @@ function machine-report -d 'TR-100 machine report'
     __mr_row HOSTNAME $net_hostname
     __mr_row "MACHINE IP" $net_machine_ip
     __mr_row "CLIENT  IP" $net_client_ip
-    for i in (seq (count $net_dns_ip))
-        __mr_row "DNS  IP $i" $net_dns_ip[$i]
+    set -l i 0
+    for ip in $net_dns_ip
+        set i (math $i + 1)
+        __mr_row "DNS  IP $i" $ip
     end
     __mr_row USER $net_current_user
     __mr_rule ├ ┼ ┤
