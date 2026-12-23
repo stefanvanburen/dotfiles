@@ -114,7 +114,9 @@ function feedbin_mute --description 'Mutes or unmutes Feedbin feeds.'
                 echo "feedbin_mute: no subscription matches '$arg'" >&2
                 set unresolved 1
             case 1
-                set --append targets $matches[1]
+                # The route toggles, so a feed named twice must only be sent once.
+                contains -- $matches[1] $targets
+                or set --append targets $matches[1]
             case '*'
                 echo "feedbin_mute: '$arg' is ambiguous:" >&2
                 printf '  %s\n' $matches >&2
