@@ -40,4 +40,14 @@ for arg in $argv
     end
 end
 
-exec beet lyrics $force $exclude $query
+# Report status to the terminal's tab with OSC 7501:
+# https://www.superlogical.com/rex/docs/build/program-status
+printf '\e]7501;state=working:app=beet-lyrics\a' >&2
+beet lyrics $force $exclude $query
+set -l beet_status $status
+if test $beet_status -eq 0
+    printf '\e]7501;state=done:app=beet-lyrics\a' >&2
+else
+    printf '\e]7501;state=error:app=beet-lyrics\a' >&2
+end
+exit $beet_status
