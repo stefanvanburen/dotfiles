@@ -44,6 +44,10 @@ function overcast_add --description 'Uploads audio files to Overcast.'
         return 1
     end
 
+    # Report status to the terminal's tab with OSC 7501:
+    # https://www.superlogical.com/rex/docs/build/program-status
+    printf '\e]7501;state=working:app=overcast_add\a' >&2
+
     set --local status_code 0
     for arg in $argv
         set --local tmp_dir ''
@@ -134,6 +138,11 @@ function overcast_add --description 'Uploads audio files to Overcast.'
     end
 
     rm -f $cookies
+    if test $status_code -eq 0
+        printf '\e]7501;state=done:app=overcast_add\a' >&2
+    else
+        printf '\e]7501;state=error:app=overcast_add\a' >&2
+    end
     return $status_code
 end
 
