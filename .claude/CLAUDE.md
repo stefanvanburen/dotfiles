@@ -76,7 +76,7 @@ Words and code are a maintenance burden, ensure we weigh that accordingly.
 
 # Shell
 
-- Use `jq`/`yq` for JSON and YAML, not `python3 -c`.
+- Use `jq` for JSON, not `python3 -c`.
 
 - Watch CI with Monitor, emitting one line per job as it reaches any terminal
   state, keyed on the commit SHA. A background poll loop stays silent until the
