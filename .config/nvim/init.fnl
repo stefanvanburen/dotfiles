@@ -320,9 +320,6 @@
   ;; 'background' never flips and an OS theme switch can't reach a running
   ;; instance. Matching the terminal's padding isn't worth losing that.
   (mini-misc.setup_restore_cursor)
-  ;; Defaults to the nearest `.git` or `Makefile`, so cwd follows the repo (or
-  ;; worktree — .git is a file there, which vim.fs.find still matches).
-  (mini-misc.setup_auto_root)
   (map :n :<leader>z mini-misc.zoom {:desc "Toggle zoom of the current buffer"}))
 
 ;; References GitHub autolinks in commit messages: `#8`, `GH-8`, and
