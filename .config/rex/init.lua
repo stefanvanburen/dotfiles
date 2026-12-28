@@ -14,3 +14,12 @@ rex.bind("ctrl+f>z", "pane.zoom")
 
 -- ctrl+f now starts a sequence; press it twice to send one to the terminal.
 rex.bind("ctrl+f>ctrl+f", "pane.send_key", { key = "ctrl+f" })
+
+-- https://www.superlogical.com/rex/docs/customize/resume-rules
+
+rex.set("resume.trust.nvim", {
+  command = { "nvim", rex.match.under("~") },
+  detect = true,
+})
+
+rex.set("resume.trust.hcky", { command = { "hcky" }, detect = true })
