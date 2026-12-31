@@ -19,3 +19,11 @@ function anybox_add --description 'Adds a URL to Anybox, with optional tags.'
     end
     echo "Added: $argv[1]"
 end
+
+function __anybox_tags
+    osascript -e 'set text item delimiters to linefeed
+        tell application "Anybox" to return (name of every tag) as text' 2>/dev/null
+end
+
+complete --command anybox_add --no-files
+complete --command anybox_add --condition 'test (count (commandline -xpc)) -ge 2' --arguments '(__anybox_tags)'
