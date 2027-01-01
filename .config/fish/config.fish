@@ -18,6 +18,12 @@ set -gx GOMODCACHE $XDG_CACHE_HOME/gomodcache
 # https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md#configuration-file
 set -gx RIPGREP_CONFIG_PATH ~/.config/ripgreprc
 
+# https://github.com/charmbracelet/glow#images
+# glow does not detect that Rex supports kitty graphics.
+if test "$TERM_PROGRAM" = rex
+    set -gx GLOW_IMAGE_PROTOCOL kitty
+end
+
 # https://wiki.archlinux.org/title/Environment_variables#Default_programs
 set -q EDITOR
 or set -gx EDITOR nvim
